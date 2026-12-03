@@ -68,6 +68,10 @@ const imp = a => 1 / dec(a);
     if (STUDY) { const prev2 = await getCSV(`${NFLVERSE}/stats_player/stats_player_week_${season - 2}.csv`); long = {};
       [].concat(prev2, statsPrev, statsNow).forEach(r => { if (r.season_type && r.season_type !== "REG") return; (long[norm(r.player_display_name)] = long[norm(r.player_display_name)] || []).push(r); }); }
     // STUDY=2 extras: snap counts (PFR via nflverse), team pace / pass rate, and every player's weekly rows in order
+    // Tuesday-noon game totals (backtest/raw/open-lines-<season>, fetch.js OPEN_LINES): event id -> opening total. Used for the
+    // "game total moved before kickoff" table in results.json (totalMove); Dec 2 review saw overs run 6 pts under when it fell 3+.
+    const OPENL = {}; { const ol = load("open-lines-" + season); if (ol) for (const k in ol) for (const e of ol[k].events || []) { if (OPENL[e.id] !== undefined) continue;
+      const bk = (e.bookmakers || []).find(b => b.key === "fanduel") || (e.bookmakers || [])[0], m = bk && bk.markets.find(x => x.key === "totals"); if (m && m.outcomes[0]) OPENL[e.id] = m.outcomes[0].point; } }
     let SN = null, TS = null, PH = null, REST = null, OPENX = null;
     if (STUDY2) {
       // Opening prop prices (backtest/raw/open-<season>, fetch.js OPEN mode): per event, player|label -> main line + prices (FanDuel, else DraftKings)
@@ -180,6 +184,9 @@ const imp = a => 1 / dec(a);
             }
             if (sd.p === undefined || r.n < 6) continue;
             if (sd.a < -400 || sd.a > 250) { if (!(p.td || sd.side === "over")) continue; }
+            if (!p.td && sd.a >= -400 && sd.a <= 250 && OPENL[p.ev] !== undefined) { const dt = g.legs["ov"].pt - OPENL[p.ev], b = dt <= -3 ? "fell 3+" : dt < -0.5 ? "fell 1-2.5" : dt <= 0.5 ? "flat" : dt < 3 ? "rose 1-2.5" : "rose 3+";
+              const TM = R.totalMove = R.totalMove || {};
+              for (const k of [sd.side + "|" + b, sd.side + "|" + b + "|" + season].concat(sd.p >= 0.5 ? [sd.side + "|" + b + "|50+"] : [])) { const T = TM[k] = TM[k] || { n: 0, w: 0, exp: 0, book: 0, games: {} }; T.n++; T.w += won ? 1 : 0; T.exp += sd.p; T.book += 1 / dec(sd.a) / 1.045; T.games[p.ev] = 1; } }
             if (STUDY && long) { const rows0 = (long[norm(p.player)] || []).filter(x => +x.season < season || (+x.season === season && +x.week < +wk));
               const vals = rows0.map(x => p.td ? (+x.rushing_tds || 0) + (+x.receiving_tds || 0) : (Engine.NFL_STAT[p.label] ? Engine.NFL_STAT[p.label](x) : undefined)).filter(v => v !== undefined && !isNaN(v));
               const hit = vals.filter(v => sd.side === "under" ? v < r.line : p.td ? v > 0 : v > r.line).length;
@@ -284,6 +291,7 @@ const imp = a => 1 / dec(a);
   // team file: keep players with at least 4 graded main lines
   for (const t in teams) { const T = teams[t]; for (const p in T.players) { const tot = Object.values(T.players[p]).reduce((a, b) => a + b[0] + b[1], 0); if (tot < 4) { delete T.players[p]; delete T.pvs[p]; } }
     for (const k in T.parlays) T.parlays[k][2] = +T.parlays[k][2].toFixed(2); }
+  if (R.totalMove) for (const k in R.totalMove) { const T = R.totalMove[k]; T.games = Object.keys(T.games).length; T.exp = +T.exp.toFixed(1); T.book = +T.book.toFixed(1); }
   fs.writeFileSync("backtest/results.json", JSON.stringify(R, null, 1));
   fs.writeFileSync("backtest/teams.json", JSON.stringify({ builtAt: R.builtAt, seasons: Object.keys(R.seasons), teams }));
   fs.writeFileSync("backtest/graded-legs.json", JSON.stringify({ legs: graded }));

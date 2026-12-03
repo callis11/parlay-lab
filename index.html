@@ -1536,7 +1536,7 @@ function slipFlags(legs){
     // Dec 2 review: when the game total falls 3+ points before kickoff the market expects less scoring; this season overs in
     // those games hit about 55% when we said 61% (14 NFL games). And some outdoor games reached kickoff with no forecast.
     var gm=gmeta(l.ev),isOver=l.kind==="p"?l.side!=="under"&&!/ under /.test(l.n||""):l.t==="ov";
-    if(SPORT==="nfl"&&isOver&&l.kind==="p"&&gm.open&&gm.now&&gm.open.total!=null&&gm.now.total!=null&&gm.now.total-gm.open.total<=-3)soft.push((gm.away&&gm.home?gm.away+"–"+gm.home+": ":"")+"the game total dropped "+gm.open.total+" → "+gm.now.total+" since it opened, so the betting market expects less scoring. In NFL games like this this season, overs hit about 6 points under our %");
+    if(SPORT==="nfl"&&isOver&&l.kind==="p"&&gm.open&&gm.now&&gm.open.total!=null&&gm.now.total!=null&&gm.now.total-gm.open.total<=-3)soft.push((gm.away&&gm.home?gm.away+"–"+gm.home+": ":"")+"the game total dropped "+gm.open.total+" → "+gm.now.total+" since it opened, so the betting market now expects less scoring than when lines opened. Overs in games like this ran under our % this season (14 games), but hit about as we said in 2023–25 replays, so treat it as a caution, not a rule");
     if(isOver&&gm.weather&&gm.weather.roof==="outdoors"&&gm.weather.wind==null&&l.time&&+new Date(l.time)-now<3*864e5)soft.push((gm.away&&gm.home?gm.away+"–"+gm.home+"":"This game")+" is outdoors and we don't have a forecast yet, so wind and rain aren't in the %. Check the weather before betting overs");
   });
   var seen={};red=red.filter(function(x){if(seen[x])return false;seen[x]=1;return true});soft=soft.filter(function(x){if(seen[x])return false;seen[x]=1;return true});
