@@ -28,6 +28,11 @@ const ALT_ONLY = process.env.ALT_ONLY ? +process.env.ALT_ONLY : null, ALTS = FUL
 const OPEN = process.env.OPEN ? +process.env.OPEN : null;
 // OPEN_LINES=2025,2024,...: one game-line snapshot (spread, moneyline, total) per NFL week at Tuesday noon ET, 30 credits a week,
 // saved to open-lines-<season> by week. Lets the replay test "the total dropped 3+ before kickoff" (Dec 2 review: 14 live games).
+// DEEP=2025: the newer market types (QB attempts/completions/INTs, carries, kicking, tackles, sacks) for games already in
+// props-2025, 45 min before kickoff; saved to deep-<season>. ~10 credits per market that comes back, so roughly 60-90 a game.
+// Resumable: skips games already saved, stops at RESERVE.
+const DEEP = process.env.DEEP ? +process.env.DEEP : null;
+const DEEP_MK = ["player_pass_attempts", "player_pass_completions", "player_pass_interceptions", "player_rush_attempts", "player_field_goals", "player_kicking_points", "player_solo_tackles", "player_tackles_assists", "player_sacks"];
 const OPEN_LINES = process.env.OPEN_LINES ? process.env.OPEN_LINES.split(",").map(Number).filter(Boolean) : null;
 const BEFORE_MIN = 45; // snapshot 45 minutes before kickoff (inactives are out, lines are close to final)
 
@@ -60,6 +65,23 @@ const slim = ev => ({ id: ev.id, commence_time: ev.commence_time, home_team: ev.
 (async () => {
   const sched = (await getCSV(`${NFLVERSE}/schedules/games.csv`)).filter(g => TYPES.includes(g.game_type));
   const slots = season => { const s = {}; sched.filter(g => +g.season === season && g.gameday && +new Date(g.gameday) < Date.now() - 864e5).forEach(g => { const k = etToUtc(g.gameday, g.gametime); (s[k] = s[k] || []).push(g); }); return Object.keys(s).sort().map(k => ({ kick: k, games: s[k] })); };
+
+  // ---- DEEP: newer market types for games already saved, then stop ----
+  if (DEEP) {
+    const src = load("props-" + DEEP), name = "deep-" + DEEP, out = load(name); let n = 0;
+    for (const id in src) {
+      const ev = src[id]; if (ev.error || !ev.commence_time || out[id]) continue;
+      if (remaining !== null && remaining < RESERVE + DEEP_MK.length * 10) { console.log("Reserve reached, stopping (re-run later to finish; saved games are skipped)."); break; }
+      const at = new Date(+new Date(ev.commence_time) - BEFORE_MIN * 6e4).toISOString().replace(/\.\d+Z$/, "Z");
+      try { const j = await get(`${H}/events/${id}/odds?apiKey=${KEY}&date=${at}&bookmakers=${BOOKS}&markets=${DEEP_MK.join(",")}&oddsFormat=american`); out[id] = Object.assign(slim(j.data || {}), { at: j.timestamp }); n++; }
+      catch (e) { console.warn("deep", id, e.message); out[id] = { id, error: e.status || "fail" }; }
+      if (n % 10 === 0) save(name, out);
+      if (TEST) break;
+    }
+    save(name, out);
+    console.log("Deep", DEEP + ":", Object.values(out).filter(e => !e.error).length, "of", Object.keys(src).length, "games. Credits used:", used, "Remaining:", remaining);
+    return;
+  }
 
   // ---- OPEN_LINES: Tuesday-noon game lines for every week, then stop ----
   if (OPEN_LINES) {
