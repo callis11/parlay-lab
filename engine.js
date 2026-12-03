@@ -142,6 +142,10 @@
     if ((ctx.week && ctx.week <= 4) || (p.gp !== undefined && p.gp !== null && p.gp <= 2)) S.push({ pts: -1, t: "Early season: fewer games to go on, picks run a little worse" });
     if (r && r.p !== undefined && ctx.imp !== undefined && (over ? r.p : 1 - r.p) - ctx.imp >= 0.12) S.push({ pts: -1, t: "His record says much more than the book does; when they disagree this much, the book is usually right" });
     if (p.missedLast) S.push({ pts: -1.5, t: "Missed his team's last game" });
+    // Dec 3 test: when the game total has risen 1+ since the line opened, player unders trail. Replay 2023-25 (opening lines pulled
+    // Dec 2): -2.8 pts vs our % (4,321 legs, 204 games; -3.0 / -3.6 / -0.5 by season), -4.1 when it rose 3+; live weeks 9-12 a -2
+    // sign improved Brier 3 of 4 weeks. Set a little below the measured gap.
+    if (un && !p.td && ctx.totMove != null && ctx.totMove >= 1) S.push({ pts: -1.5, t: "The game total has gone up " + ctx.totMove + " since it opened: the market expects more scoring, and unders trail when that happens" });
     // Line movement since the opening number (build-data keeps the first main line seen each week)
     var O = p.open; if (O && ctx.mainLine !== undefined && ctx.mainLine !== null && !p.td) {
       var dir = over ? 1 : -1, mv = (ctx.mainLine - O.line) * dir;
@@ -259,7 +263,8 @@
       var gm = (data && data.games && data.games[p.event]) || {}, Wx = gm.weather || {}, isHome = p.team && gm.home ? gm.home === p.team : undefined;
       var mainR = (p.ladder || []).filter(function (x) { return x.under && x.under[book] !== undefined; })[0];
       var ectx = opts.edges ? { wind: Wx.wind === undefined || Wx.wind === null ? undefined : +Wx.wind, dome: Wx.roof === "dome", home: isHome, tsp: isHome === undefined ? null : g.legs[isHome ? "sp-h" : "sp-a"].pt,
-        rest: gm.rest && p.team ? gm.rest[p.team] : null, week: gm.week, mainLine: mainR ? mainR.line : null } : null;
+        rest: gm.rest && p.team ? gm.rest[p.team] : null, week: gm.week, mainLine: mainR ? mainR.line : null,
+        totMove: gm.open && gm.now && gm.open.total != null && gm.now.total != null ? gm.now.total - gm.open.total : null } : null;
       var rungs = p.ladder.filter(function (r) { return r.prices[book] !== undefined; }).map(function (r) {
         // Blend the player's history with the book's own price (less history = lean more on the book)
         var a = r.prices[book], pa, ev = null, fair = null;
