@@ -362,9 +362,17 @@ function gradeLeg(l, games, stats) {
   if (useBook) for (const x of graded.legs) { const w = x[3] < MODEL_T ? OLD_W : 1; if (!w) continue; const c = byCat[x[0]] = byCat[x[0]] || { n: 0, hits: 0, exp: 0 }; c.n += w; c.exp += w * x[1]; c.hits += w * x[2]; }
   // NFL: past seasons from the backtest count too, at half weight so this season's results can still move things
   const past = SPORT === "nfl" ? readJSON("backtest/graded-legs.json", { legs: [] }).legs : [];
-  for (const x of past) { const c = byCat[x[0]] = byCat[x[0]] || { n: 0, hits: 0, exp: 0 }; c.n += 0.5; c.exp += 0.5 * x[1]; c.hits += 0.5 * x[2]; }
+  // Dec 2 review: receiving yards and receptions OVERS run 4-7 pts under our % live (weeks 10-12, ~2,100 legs priced -120 or
+  // shorter) while 2023-25 says they're honest, and the replay's 9,000+ legs per category drowned the live ones. These two
+  // over markets lean on this season: replay at 0.1 weight (out-of-sample Brier better in all 3 week splits). Everything else keeps 0.5.
+  const pastW = cat => /^(Receiving yards|Receptions)\|/.test(cat) ? 0.1 : 0.5;
+  for (const x of past) { const c = byCat[x[0]] = byCat[x[0]] || { n: 0, hits: 0, exp: 0 }, w = pastW(x[0]); c.n += w; c.exp += w * x[1]; c.hits += w * x[2]; }
+  // The same slip can be saved under two groups ("Most likely to hit" and the day's own slate make the identical slip; NBA:
+  // about a third of slips). Count it once in the slip-type records (Dec 2 review).
+  const slipSeen = {};
   for (const s of all) {
     if (!["won", "lost", "push"].includes(s.status)) continue;
+    const sk = s.name + "|" + s.lock + "|" + s.legs.map(l => l.n).sort().join(","); if (slipSeen[sk]) continue; slipSeen[sk] = 1;
     if (!useBook) for (const l of s.legs) {
       if (l.result !== "won" && l.result !== "lost") continue;
       const est = l.p0 !== undefined && l.p0 !== null ? l.p0 : l.p; if (est === undefined || est === null) continue;

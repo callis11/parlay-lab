@@ -145,13 +145,23 @@ async function buildData(odds, ctx) {
     const c = STADIUM[home]; if (!c) return null;
     const hoursOut = (new Date(iso) - Date.now()) / 36e5;
     if (hoursOut > 15 * 24 || hoursOut < -6) return { roof };
-    try {
-      const day = iso.slice(0, 10);
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${c[0]}&longitude=${c[1]}&hourly=temperature_2m,wind_speed_10m,precipitation_probability&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=UTC&start_date=${day}&end_date=${new Date(new Date(iso).getTime() + 864e5).toISOString().slice(0, 10)}`;
-      const w = JSON.parse(await getText(url)).hourly;
-      const hr = iso.slice(0, 13) + ":00"; let i = w.time.indexOf(hr); if (i < 0) i = 0;
-      return { roof: roof || "outdoors", temp: Math.round(w.temperature_2m[i]), wind: Math.round(w.wind_speed_10m[i]), rain: w.precipitation_probability[i] };
-    } catch (e) { console.warn("weather skip", home, e.message); return { roof }; }
+    // Dec 2 review: whole runs sometimes got no forecast (week 12: KC@BUF, NO@CIN, TEN@JAX, NYJ@MIA went into kickoff with no
+    // wind, so wind signs and notes never fired). Try twice, then keep the last good forecast for this game from data.json.
+    const day = iso.slice(0, 10);
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${c[0]}&longitude=${c[1]}&hourly=temperature_2m,wind_speed_10m,precipitation_probability&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=UTC&start_date=${day}&end_date=${new Date(new Date(iso).getTime() + 864e5).toISOString().slice(0, 10)}`;
+    let err = null;
+    for (let tryN = 0; tryN < 2; tryN++) {
+      try {
+        if (tryN) await new Promise(r => setTimeout(r, 2000));
+        const w = JSON.parse(await getText(url)).hourly;
+        const hr = iso.slice(0, 13) + ":00"; let i = w.time.indexOf(hr); if (i < 0) i = 0;
+        if (w.wind_speed_10m[i] == null) throw new Error("no wind in forecast");
+        return { roof: roof || "outdoors", temp: Math.round(w.temperature_2m[i]), wind: Math.round(w.wind_speed_10m[i]), rain: w.precipitation_probability[i] };
+      } catch (e) { err = e; }
+    }
+    const prev = row && ctx.prevWx && ctx.prevWx[row.game_id];
+    if (prev && prev.wind != null) { console.warn("weather skip", home, err && err.message, "- kept the last forecast"); return Object.assign({}, prev, { note: "Forecast from an earlier update" }); }
+    console.warn("weather skip", home, err && err.message); return { roof };
   }
 
   // ---------- players ----------
@@ -171,7 +181,7 @@ async function buildData(odds, ctx) {
       Object.assign(z, { player_display_name: r.player, player_name: r.player, position: r.position, team: r.team, recent_team: r.team, season: r.season, week: r.week, season_type: "REG", opponent_team: r.opponent, game_id: r.game_id, noStat: true });
       byPlayer[k].push(z); have.add(k + "|" + r.game_id); added++;
     });
-    console.log("RB games with snaps but no stat line added as zeros:", added);
+    if (!asOf) console.log("RB games with snaps but no stat line added as zeros:", added);
   }
   for (const k in byPlayer) byPlayer[k].sort((a, b) => (+a.season - +b.season) || (+a.week - +b.week));
   // Every regular-season game since 2023 (ctx.statsOld adds the older seasons), for "hit this exact line in X of Y games"
@@ -318,7 +328,9 @@ async function main() {
   console.log("schedule rows:", sched.length, "player rows:", statsNow.length, statsPrev.length);
   // history.json keeps each game's opening line; a file that exists but won't parse stops the run instead of starting empty
   let hist0 = {}; if (fs.existsSync("history.json")) { try { hist0 = JSON.parse(fs.readFileSync("history.json", "utf8")); } catch (e) { throw new Error("history.json exists but is not valid JSON (" + e.message + "). Stopping so it is not overwritten; restore it from git."); } }
-  const { games, props } = await buildData(odds, { season: SEASON, sched, statsNow, statsPrev, injuries, hist0, statsOld, snaps: snaps.length ? snaps : null });
+  // last good forecast per game (by nflverse game id), used when Open-Meteo doesn't answer this run
+  const prevWx = {}; try { const d0 = JSON.parse(fs.readFileSync("data.json", "utf8")); for (const id in d0.games) { const g = d0.games[id]; if (g.gid && g.weather && g.weather.wind != null) prevWx[g.gid] = Object.assign({}, g.weather, { note: undefined }); } } catch (e) { /* first run or unreadable: no fallback */ }
+  const { games, props } = await buildData(odds, { season: SEASON, sched, statsNow, statsPrev, injuries, hist0, statsOld, snaps: snaps.length ? snaps : null, prevWx });
   // Keep history only for games from the last 3 weeks
   for (const id in hist0) if (new Date(hist0[id].t) < Date.now() - 21 * 864e5) delete hist0[id];
   fs.writeFileSync("history.json", JSON.stringify(hist0));

@@ -258,7 +258,7 @@ details.slateD:not([open])>summary::after{content:"\25B8"}
 .piece .hp{text-align:right;line-height:1}
 .piece .hp b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:26px;color:var(--c,var(--green))}
 .piece .hp small{font-size:11px;color:var(--muted)}
-.hon{display:block;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.2;margin-top:2px;white-space:nowrap}.hon.wn{color:var(--flag)}
+.hon{display:block;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.2;margin-top:2px;white-space:nowrap}.hon.wn{color:var(--flag)}.vbx.wn{color:var(--flag)}
 .tl .tpc .hon{font-size:10px;margin-top:1px}
 .piece .meter{grid-column:1/-1;height:4px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:-2px}
 .piece .meter i{display:block;height:100%;background:var(--c,var(--green))}
@@ -1533,6 +1533,11 @@ function slipFlags(legs){
         if(!l.td&&v){var vv=vsRec(l,v);if(vv[0]+vv[1]>=4&&vv[0]/(vv[0]+vv[1])<0.3)soft.push(pp.player+" went "+(l.side==="under"?"under":"over")+" only "+vv[0]+" of "+(vv[0]+vv[1])+" times vs "+pp.opp)}}
       if(l.player){if(who[l.player])red.push("two picks on "+l.player+" move together");who[l.player]=1}}
     else{var mv=lineMove(l,gmeta(l.ev));if(mv<=-1.5)red.push(l.n+": the line has moved "+Math.abs(mv)+" points against this side since it opened")}
+    // Dec 2 review: when the game total falls 3+ points before kickoff the market expects less scoring; this season overs in
+    // those games hit about 55% when we said 61% (14 NFL games). And some outdoor games reached kickoff with no forecast.
+    var gm=gmeta(l.ev),isOver=l.kind==="p"?l.side!=="under"&&!/ under /.test(l.n||""):l.t==="ov";
+    if(SPORT==="nfl"&&isOver&&l.kind==="p"&&gm.open&&gm.now&&gm.open.total!=null&&gm.now.total!=null&&gm.now.total-gm.open.total<=-3)soft.push((gm.away&&gm.home?gm.away+"–"+gm.home+": ":"")+"the game total dropped "+gm.open.total+" → "+gm.now.total+" since it opened, so the betting market expects less scoring. In NFL games like this this season, overs hit about 6 points under our %");
+    if(isOver&&gm.weather&&gm.weather.roof==="outdoors"&&gm.weather.wind==null&&l.time&&+new Date(l.time)-now<3*864e5)soft.push((gm.away&&gm.home?gm.away+"–"+gm.home+"":"This game")+" is outdoors and we don't have a forecast yet, so wind and rain aren't in the %. Check the weather before betting overs");
   });
   var seen={};red=red.filter(function(x){if(seen[x])return false;seen[x]=1;return true});soft=soft.filter(function(x){if(seen[x])return false;seen[x]=1;return true});
   return{soft:soft,green:n>=2&&legs.every(function(l){return l.p!=null&&l.p>=0.7}),spread:n>=3&&Object.keys(evs).length===n,red:red,live:legs.filter(function(l){return l.live}).length};
@@ -1774,7 +1779,7 @@ function whyWrap(front,legs,name){return'<div class="flip pf"><div class="fi"><d
 function valueBox(x){if(x.ch==null||!x.d)return"";
   var n=10,m=n*x.ch,sd=Math.sqrt(n*x.ch*(1-x.ch)),lo=Math.max(0,Math.round(m-sd)),hi=Math.min(n,Math.round(m+sd)),ev=10*(x.ch*x.d-1),win=10*(x.d-1),tl=x.sg?"~":"";
   var tens=x.ch<0.1?"Most of the time it loses: about 1 in "+Math.round(1/x.ch).toLocaleString()+" hits, so 10 bets like this usually win none":"10 bets like this usually win "+(lo===hi?lo:lo+" to "+hi)+" of them";
-  var h=(x.n===1&&lockHist(x.ch)?'<p class="vbx">'+lockHist(x.ch)+'.</p>':'')+'<p class="vbx"><b>In plain English:</b> '+tens+'. Each win pays '+tl+'$'+usd(win)+' on $10. Over time: about '+(ev>=0?"+":"−")+tl+'$'+usd(Math.abs(ev))+' per $10 bet'+(ev<0?" (the app's cut, multiplied by each pick)":"")+'.</p>';
+  var h=(x.n===1&&lockHist(x.ch)?'<p class="vbx">'+lockHist(x.ch)+'.</p>':'')+typeHist(x)+'<p class="vbx"><b>In plain English:</b> '+tens+'. Each win pays '+tl+'$'+usd(win)+' on $10. Over time: about '+(ev>=0?"+":"−")+tl+'$'+usd(Math.abs(ev))+' per $10 bet'+(ev<0?" (the app's cut, multiplied by each pick)":"")+'.</p>';
   var rows=x.s.l.map(function(l){if(l.p==null||!l.a)return"";var d=dec(l.a),v=(l.p*d-1)*100,bk=1/d/1.045,R=l.kind==="p"&&typeof legRole==="function"?legRole(l):null,rt=R?roleTag(R,0,l):"";
     return'<li>'+esc(l.n)+(rt?' <small style="color:var(--muted)">('+esc(rt)+')</small>':"")+'<br><small>We '+Math.round(l.p*100)+'% · book about '+Math.round(bk*100)+'% · pays '+fmt(l.a)+' · value '+(v>=0?"+":"")+v.toFixed(1)+'¢ per $1'+(liveHist(l.p,1)?' · '+liveHist(l.p,1):'')+'</small></li>'}).join("");
   h+='<details class="xp" style="margin:6px 0"><summary class="vbx" style="cursor:pointer;font-weight:700">Expert numbers</summary><ul class="rl" style="margin:6px 0">'+rows+'</ul><p class="vbx" style="font-size:12px">Value = our chance × the payout − 1. 0¢ is a fair bet. A parlay multiplies every pick\'s value, so small cuts grow with more picks. Book % has the app\'s cut taken out (about 4.5%).</p></details>';
@@ -2733,6 +2738,23 @@ document.addEventListener("change",function(e){if(e.target&&e.target.classList&&
 // Results by model version (Nov 5): slips saved before the Nov 3 model change (history weight n/(n+15)) are graded but
 // reported apart, so the current model's record isn't mixed with the old one. Expected wins = sum of each slip's chance.
 var MODEL_T=1793721600000;
+// The same slip can be saved under two groups ("Most likely to hit" and the day's own slate build the identical slip; about a
+// third of NBA slips). Count it once in records (Dec 2 review).
+function slipKey(s){return s.name+"|"+s.lock+"|"+s.legs.map(function(l){return l.n}).sort().join(",")}
+function dedupeSlips(a){var seen={};return a.filter(function(s){var k=slipKey(s);if(seen[k])return false;seen[k]=1;return true})}
+// This season's record for parlays like this one (Dec 2 review): same-game slips won 27% when we said 33%, All green 39% vs 46%,
+// different-game slips were honest. Named type when it has 20+ graded slips, else same-game/different-game by pick count.
+var THC=null,THP=null;
+function typeHist(x){
+  if(!PICKS||!PICKS.slips||!x||!x.s)return"";
+  if(THP!==PICKS){THP=PICKS;THC=dedupeSlips(Object.keys(PICKS.slips).map(function(k){return PICKS.slips[k]}).filter(function(s){return(s.status==="won"||s.status==="lost")&&(s.saved||s.lock)>=MODEL_T}))}
+  var nb=function(n){return n===1?"1":n===2?"2":n===3?"3":n<=5?"4-5":"6+"},nm=x.s.n,lab,A=THC.filter(function(s){return s.name===nm});
+  if(A.length>=20)lab=esc(slipName(nm))+(x.n===1?" picks":" parlays");
+  else{var b=nb(x.n);A=THC.filter(function(s){return !!s.sg===!!x.sg&&nb(s.legs.length)===b});lab=(x.n===1?"single picks":(x.sg?"same-game":"different-game")+" parlays with "+(b==="4-5"?"4–5":b==="6+"?"6 or more":b)+" picks")}
+  if(A.length<20)return"";
+  var w=A.filter(function(s){return s.status==="won"}).length,e=0;A.forEach(function(s){var q=1;s.legs.forEach(function(l){if(l.p!=null)q*=l.p});e+=q});
+  var said=Math.round(100*e/A.length),hit=Math.round(100*w/A.length),warn=A.length>=30&&hit<=said-5;
+  return'<p class="vbx'+(warn?" wn":"")+'"><b>This season:</b> '+lab+' won '+w+' of '+A.length+' ('+hit+'%), when we said about '+said+'%.'+(warn?' Treat the % above as a bit high.':'')+' One good or bad week moves this a lot.</p>'}
 function modelSplit(done){var nw=done.filter(function(s){return(s.saved||s.lock)>=MODEL_T}),od=done.length-nw.length;
   function line(a,lab){if(!a.length)return"";var w=a.filter(function(s){return s.status==="won"}).length,e=0,u={},uh=0,ue=0;
     a.forEach(function(s){var q=1;s.legs.forEach(function(l){if(l.p!=null)q*=l.p;if(l.result==="won"||l.result==="lost"){var k=(l.player||l.n)+"|"+l.line+"|"+(l.t||"")+"|"+(l.side||"");if(!u[k]){u[k]=1;uh+=l.result==="won"?1:0;ue+=l.p||0}}});e+=q});
@@ -2764,7 +2786,7 @@ function renderResults(){
   renderMyBets();renderBacktest();renderWeek();renderCLV();renderEdges();renderBooks();
   if($("v-results")&&!$("v-results").hidden&&Date.now()-SC.at>6e4)setTimeout(function(){checkScores(true)},500);
   var all=PICKS&&PICKS.slips?Object.keys(PICKS.slips).map(function(k){return PICKS.slips[k]}):[];
-  var done=all.filter(function(s){return s.status==="won"||s.status==="lost"||s.status==="push"});
+  var done=dedupeSlips(all.filter(function(s){return s.status==="won"||s.status==="lost"||s.status==="push"}));
   if(!done.length){$("resSummary").innerHTML='<p class="empty">Nothing graded yet. This week\'s slips are saved and will be graded after the games, once box scores are posted.</p>'}
   else{
     var w=done.filter(function(s){return s.status==="won"}).length,l=done.filter(function(s){return s.status==="lost"}).length,pu=done.length-w-l;

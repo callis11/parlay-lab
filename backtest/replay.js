@@ -15,7 +15,11 @@ const dec = Engine.dec;
 const CAL = process.env.CALIB === "1" ? JSON.parse(fs.readFileSync("calibration.json", "utf8")) : null;
 const newTeam = () => ({ ats: [0, 0], ou: [0, 0], props: {}, vs: {}, players: {}, pvs: {}, parlays: {} });
 
-function grade(l, g, rows) {
+// played: set of norm(player) with snaps in this game (nflverse snap_counts). Dec 2 review: a player who was on the field but
+// has no stat line (no catch, no carry) used to grade as "void" here, while the live site (picks.js) grades him as 0, a loss
+// for an over. That flattered replay overs (thin receiving lines most) and, through calibration, kept live receiving and
+// receptions overs ~4-7 pts too high. Now both grade the same way.
+function grade(l, g, rows, played) {
   if (!g || g.result === "") return null;
   const hs = +g.home_score, as = +g.away_score;
   if (l.kind === "g") {
@@ -24,8 +28,8 @@ function grade(l, g, rows) {
     const tot = hs + as; if (tot === l.pt) return "push";
     return (l.t === "ov") === (tot > l.pt) ? "won" : "lost";
   }
-  const r = (rows || []).find(x => norm(x.player_display_name) === norm(l.player));
-  if (!r) return "void";
+  let r = (rows || []).find(x => norm(x.player_display_name) === norm(l.player));
+  if (!r) { if (!played || !played.has(norm(l.player))) return "void"; r = {}; }
   const v = l.td ? (+r.rushing_tds || 0) + (+r.receiving_tds || 0)
     : (Engine.NFL_STAT[l.label] ? Engine.NFL_STAT[l.label](r) : undefined);
   if (v === undefined || isNaN(v)) return "void";
@@ -92,6 +96,11 @@ const imp = a => 1 / dec(a);
     }
     const before = (arr, wk, key) => { const sk = key || "season", wkk = key ? "w" : "week"; return (arr || []).filter(x => (+x[sk] < season) || (+x[sk] === season && +x[wkk] < wk)); };
     const byGid = {}; statsNow.forEach(r => { (byGid[r.game_id] = byGid[r.game_id] || []).push(r); });
+    // who was on the field in each game (snap counts), so a player with snaps but no stat line grades as 0, like the live site
+    const SNAPS1 = (await getCSV(`${NFLVERSE}/snap_counts/snap_counts_${season}.csv`)) || [], SNAPS0 = (await getCSV(`${NFLVERSE}/snap_counts/snap_counts_${season - 1}.csv`)) || [];
+    const gday = {}; sched.forEach(g => { gday[g.game_id] = +new Date(g.gameday + "T23:59:00Z"); });
+    const PLAYED = {}; SNAPS1.forEach(r => {
+      if (+r.offense_snaps > 0 || +r.defense_snaps > 0 || +r.st_snaps > 0) (PLAYED[r.game_id] = PLAYED[r.game_id] || new Set()).add(norm(r.player)); });
     const games = {}; sched.forEach(g => { games[g.game_id] = g; });
     // group every saved kickoff into its NFL week
     const weeks = {}, best = {};
@@ -107,7 +116,9 @@ const imp = a => 1 / dec(a);
     for (const wk of Object.keys(weeks).map(Number).sort((a, b) => a - b)) {
       const W = weeks[wk], first = Math.min(...W.map(x => +new Date(x.ev.commence_time))), now = first - 36e5;
       const odds = { fetchedAt: new Date(now).toISOString(), lines: W.map(x => x.ev), props: W.filter(x => x.props).map(x => x.props) };
-      const data = await buildData(odds, { season, asOf: first, sched, statsNow, statsPrev, injuries, hist0: {} });
+      // snaps: same zero-fill as live builds (RB/WR/TE on the field with no stat line count as 0 in their history), games before this week only
+      const snapsBefore = SNAPS0.concat(SNAPS1).filter(r => gday[r.game_id] !== undefined && gday[r.game_id] < first - 6 * 36e5);
+      const data = await buildData(odds, { season, asOf: first, sched, statsNow, statsPrev, injuries, hist0: {}, snaps: snapsBefore.length ? snapsBefore : null });
       // CALIB=1 replays with the model's learned corrections, like the live site uses now
       const E = Engine.make(odds, data, BOOK, now, Object.assign({}, Engine.OPTS.nfl, { calib: CAL }));
       S.weeks++; S.games += W.length; S.propGames += odds.props.length;
@@ -156,7 +167,7 @@ const imp = a => 1 / dec(a);
           if (r.under !== undefined && !p.td) sides.push({ side: "under", a: r.under, p: r.p === undefined ? undefined : 1 - r.p });
           for (const sd of sides) {
             const leg = { kind: "p", player: p.player, label: p.label, td: p.td, line: r.line, side: sd.side, a: sd.a, p: sd.p };
-            const res = grade(leg, games[m.gid], rows); if (res !== "won" && res !== "lost") continue;
+            const res = grade(leg, games[m.gid], rows, PLAYED[m.gid]); if (res !== "won" && res !== "lost") continue;
             const won = res === "won";
             if (r.under !== undefined || p.td) pg(p.ev, Engine.legInfo({ kind: "p", ev: p.ev, player: p.player, team: p.team, label: p.label, td: p.td, side: sd.side, p: sd.p }), won ? 1 : 0);
             // team history: main lines only (the ones with an under price), overs
@@ -229,7 +240,7 @@ const imp = a => 1 / dec(a);
       // ---- the site's parlays, graded at $10 each ----
       const gradeSlip = s => {
         let won = true, d = 1;
-        for (const l of s.l) { const m = meta(l.ev), res = grade(Object.assign({}, l), games[m.gid], byGid[m.gid]);
+        for (const l of s.l) { const m = meta(l.ev), res = grade(Object.assign({}, l), games[m.gid], byGid[m.gid], PLAYED[m.gid]);
           if (res === null) return null; if (res === "lost") won = false; if (res === "won") d *= dec(l.a); }
         return { won, d, ch: Engine.chance(s.l) };
       };

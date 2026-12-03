@@ -127,10 +127,15 @@
     if (un && /Rushing yards|Receptions|Rush \+ rec/.test(lab) && !p.td) S.push({ pts: 1.5, t: "Unders on " + lab.toLowerCase() + " beat the book every replayed season" });
     if (p.oppF !== undefined && p.oppF !== null) {
       if (un && p.oppF < 0.98) S.push({ pts: 1.5, t: (p.opp || "Opponent") + " allow less than average here" });
-      if (over && p.oppF > 1.01) S.push({ pts: 1, t: (p.opp || "Opponent") + " allow more than average here" });
+      // Dec 2 review: OFF. Overs vs a soft defense hit 4.8 pts BELOW the % before signs (4,302 legs, below every week 9-12).
+      if (over && p.oppF > 1.01) { /* was +1: "<opp> allow more than average here" */ }
     }
-    if (over && ctx.rest >= 8 && ctx.rest <= 10) S.push({ pts: 1.5, t: ctx.rest + " days of rest: rested players clear overs more" });
-    if (over && ctx.home === true) S.push({ pts: 1, t: "At home: overs do a little better at home" });
+    // Dec 2 review: the three "plus" signs on overs (soft defense, rest, home) are OFF. Live weeks 9-12 they ran -4.8 / -4.2 / -1.3
+    // vs the % before signs while overs ran cold overall; removing all three improved Brier in every out-of-sample split
+    // (train 9-11 test 12: -0.44e-3; train 9-10 test 11-12: -0.42e-3). The minus signs on overs keep working and stay.
+    // Re-test with the rest of the signs after the season (replay 2023-25 said +1.2 / +1.9 / +0.9).
+    if (over && ctx.rest >= 8 && ctx.rest <= 10) { /* was +1.5: "N days of rest: rested players clear overs more" */ }
+    if (over && ctx.home === true) { /* was +1: "At home: overs do a little better at home" */ }
     if (over && ctx.home === false && !ctx.dome && ctx.wind !== undefined) S.push({ pts: -1.5, t: "Away, outdoors: overs on the road trail the book" });
     if (over && pr && p.pass3 >= 0.61) S.push({ pts: -2, t: "His team passes on " + Math.round(100 * p.pass3) + "% of plays lately; that usually cools off" });
     if (over && rec && p.tgt3 >= 0.2) S.push({ pts: -1.5, t: "Star target (" + Math.round(100 * p.tgt3) + "% of targets): the public bets his overs, so the price is tight" });
