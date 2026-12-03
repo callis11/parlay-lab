@@ -45,7 +45,12 @@ function readOld() { try { return JSON.parse(fs.readFileSync("odds.json", "utf8"
   console.log("credits remaining after game lines:", remaining);
   const weekEnd = Date.now() + 7 * 24 * 3600 * 1000;
   // Only buy props for games that haven't kicked off (Sunday afternoon pulls skip the 1 PM games, etc.)
-  const upcoming = lines.filter(x => new Date(x.commence_time) < weekEnd && new Date(x.commence_time) > Date.now());
+  // NEAR_H (Dec 2, game-day runs every 15 min): only buy props for games starting within this many hours; the week's other
+  // games keep the props from the last full pull (three a day), so frequent runs only pay for the games about to start.
+  const NEAR_H = +(process.env.NEAR_H || 0);
+  const upcomingAll = lines.filter(x => new Date(x.commence_time) < weekEnd && new Date(x.commence_time) > Date.now());
+  const upcoming = NEAR_H > 0 && old && old.props ? upcomingAll.filter(x => +new Date(x.commence_time) - Date.now() < NEAR_H * 36e5) : upcomingAll;
+  const keepOld = new Set(upcomingAll.filter(x => !upcoming.includes(x)).map(x => x.id));
   const started = new Set(lines.filter(x => new Date(x.commence_time) <= Date.now()).map(x => x.id));
   let props = [], markets = CORE_MARKETS.concat(EXTRA_MARKETS), propsAt = new Date().toISOString();
 
@@ -85,7 +90,7 @@ function readOld() { try { return JSON.parse(fs.readFileSync("odds.json", "utf8"
     console.log("More market types pulled for", got, "games. Credits remaining:", remaining);
   } else console.log("More market types: reusing the pull from", deep.pulledAt);
   // Games already underway keep the props from the last pull before kickoff
-  if (old && old.props) for (const p of old.props) if (started.has(p.id) && !props.some(x => x.id === p.id)) props.push(p);
+  if (old && old.props) for (const p of old.props) if ((started.has(p.id) || keepOld.has(p.id)) && !props.some(x => x.id === p.id)) props.push(p);
   // Merge the saved extra markets into each game's prop books
   for (const ev of props) { const d = deep.events[ev.id]; if (!d) continue;
     for (const db of d.bookmakers) { let b = (ev.bookmakers || []).find(x => x.key === db.key); if (!b) { b = { key: db.key, title: db.title, markets: [] }; (ev.bookmakers = ev.bookmakers || []).push(b); }

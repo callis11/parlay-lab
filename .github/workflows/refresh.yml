@@ -18,6 +18,9 @@ on:
         description: "Started by the Cloudflare timer (skips if refreshed in the last 45 minutes)"
         type: boolean
         default: false
+      near_hours:
+        description: "Only buy props for games starting within this many hours (blank = every game this week)"
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -41,6 +44,7 @@ jobs:
         run: node fetch-odds.js
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          NEAR_H: ${{ inputs.near_hours }}
       - if: steps.gd.outputs.play == 'true'
         run: node build-data.js
       # Save this run's slips (game days only), then grade finished ones (every run, free data)

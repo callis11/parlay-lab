@@ -19,7 +19,7 @@ const ROOT = __dirname;
 const FILES = ["odds.json", "nba/odds.json", "cfb/odds.json", "cbb/odds.json", "live.json", "cfb/live.json"];
 const num = (k, d) => (process.env[k] !== undefined && process.env[k] !== "" ? +process.env[k] : d);
 const RESERVE = num("PACE_RESERVE", 1000);          // never plan to go below this
-const NFL_FULL = num("PACE_NFL_WEEK", 4600);        // NFL as it runs today (pre-game + live), per week
+const NFL_FULL = num("PACE_NFL_WEEK", 6800);        // NFL as it runs today (pre-game + live), per week (Dec 2: game days every 15 min, was 4600)
 const NFL_TRIM = num("PACE_NFL_TRIM_WEEK", 3600);   // NFL with more market types once a day
 const OTHER_LEAN = num("PACE_OTHER_WEEK", 1500);    // NBA + college with the Nov 10 lean defaults
 const OTHER_MIN = num("PACE_OTHER_MIN_WEEK", 900);  // NBA + college at level 1

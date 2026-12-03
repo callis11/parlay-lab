@@ -12,6 +12,12 @@ on:
       reserve:
         description: "Stop before credits drop below this"
         default: "40000"
+      props_season:
+        description: "Season to pull player props for instead of game lines (e.g. 2025); about 50 credits a game"
+        default: ""
+      props_max:
+        description: "Most games to pull props for (Power 4 games first)"
+        default: "400"
 permissions:
   contents: write
 concurrency:
@@ -35,9 +41,11 @@ jobs:
           TEST: ${{ inputs.test && '1' || '0' }}
           CFB_SEASONS: ${{ inputs.seasons }}
           RESERVE: ${{ inputs.reserve }}
+          PROPS: ${{ inputs.props_season }}
+          PROPS_MAX: ${{ inputs.props_max }}
       - if: always()
         run: |
           git config user.name "odds-bot"
           git config user.email "odds-bot@users.noreply.github.com"
           git add backtest/raw
-          git diff --cached --quiet || (git commit -m "College history: game lines" && git pull --rebase --autostash origin main && git push)
+          git diff --cached --quiet || (git commit -m "College history pull" && git pull --rebase --autostash origin main && git push)

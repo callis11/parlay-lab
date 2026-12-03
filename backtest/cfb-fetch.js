@@ -41,7 +41,45 @@ async function season(year) {
   return games;
 }
 
+// PROPS=2025: player props for that season's games already saved in cfb-lines-<season> (Power 4 games first, then the rest,
+// closest spreads first), 45 minutes before kickoff, 5 markets (~50 credits a game). PROPS_MAX caps the games (default 400).
+// Saves backtest/raw/cfb-props-<season>.json.gz. Grading needs ESPN box scores (cfb/props.js boxRows), done in a later step.
+const PROPS = process.env.PROPS ? +process.env.PROPS : null, PROPS_MAX = +(process.env.PROPS_MAX || 400);
+const MK = "player_pass_yds,player_rush_yds,player_reception_yds,player_receptions,player_anytime_td";
+const P4 = ["Alabama Crimson Tide", "Arkansas Razorbacks", "Auburn Tigers", "Florida Gators", "Georgia Bulldogs", "Kentucky Wildcats", "LSU Tigers", "Ole Miss Rebels", "Mississippi Rebels",
+  "Mississippi State Bulldogs", "Missouri Tigers", "Oklahoma Sooners", "South Carolina Gamecocks", "Tennessee Volunteers", "Texas Longhorns", "Texas A&M Aggies", "Vanderbilt Commodores",
+  "Illinois Fighting Illini", "Indiana Hoosiers", "Iowa Hawkeyes", "Maryland Terrapins", "Michigan Wolverines", "Michigan State Spartans", "Minnesota Golden Gophers", "Nebraska Cornhuskers",
+  "Northwestern Wildcats", "Ohio State Buckeyes", "Oregon Ducks", "Penn State Nittany Lions", "Purdue Boilermakers", "Rutgers Scarlet Knights", "UCLA Bruins", "USC Trojans", "Washington Huskies", "Wisconsin Badgers",
+  "Arizona Wildcats", "Arizona State Sun Devils", "Baylor Bears", "BYU Cougars", "Cincinnati Bearcats", "Colorado Buffaloes", "Houston Cougars", "Iowa State Cyclones", "Kansas Jayhawks", "Kansas State Wildcats",
+  "Oklahoma State Cowboys", "TCU Horned Frogs", "Texas Tech Red Raiders", "UCF Knights", "Utah Utes", "West Virginia Mountaineers",
+  "Boston College Eagles", "California Golden Bears", "Clemson Tigers", "Duke Blue Devils", "Florida State Seminoles", "Georgia Tech Yellow Jackets", "Louisville Cardinals", "Miami Hurricanes",
+  "NC State Wolfpack", "North Carolina Tar Heels", "Pittsburgh Panthers", "SMU Mustangs", "Stanford Cardinal", "Syracuse Orange", "Virginia Cavaliers", "Virginia Tech Hokies", "Wake Forest Demon Deacons", "Notre Dame Fighting Irish"];
+async function pullProps(year) {
+  const lines = load("cfb-lines-" + year), name = "cfb-props-" + year, out = load(name);
+  const evs = []; for (const k in lines.windows || {}) for (const e of lines.windows[k].events) evs.push(e);
+  const spr = e => { for (const b of e.bookmakers || []) { const m = b.markets.find(x => x.key === "spreads"); if (m) return Math.abs(m.outcomes[0].point); } return 99; };
+  const p4 = e => (P4.includes(e.home_team) ? 1 : 0) + (P4.includes(e.away_team) ? 1 : 0);
+  evs.sort((a, b) => (p4(b) - p4(a)) || (spr(a) - spr(b)));
+  let n = Object.keys(out).length;
+  console.log(year + ":", evs.length, "games with lines,", evs.filter(e => p4(e)).length, "with a Power 4 team,", n, "already saved");
+  for (const e of evs) {
+    if (n >= PROPS_MAX) break; if (out[e.id]) continue;
+    if (remaining !== null && remaining < RESERVE + 60) { console.log("Reserve reached, stopping props."); break; }
+    const at = new Date(+new Date(e.commence_time) - BEFORE_MIN * 6e4).toISOString().replace(/\.\d+Z$/, "Z");
+    try { const j = await get(`${H}/events/${e.id}/odds?apiKey=${KEY}&date=${at}&bookmakers=${BOOKS}&markets=${MK}&oddsFormat=american`, true);
+      const d = j.data || {}; out[e.id] = { id: e.id, commence_time: e.commence_time, home_team: e.home_team, away_team: e.away_team, at: j.timestamp,
+        bookmakers: (d.bookmakers || []).map(b => ({ key: b.key, markets: (b.markets || []).map(m => ({ key: m.key, outcomes: m.outcomes.map(o => { const x = { name: o.name, price: o.price }; if (o.point !== undefined) x.point = o.point; if (o.description) x.description = o.description; return x; }) })) })) };
+    } catch (err) { console.warn("props", e.id, err.message); out[e.id] = { id: e.id, error: err.status || "fail" }; }
+    n++; if (n % 10 === 0) save(name, out);
+    if (TEST) break;
+  }
+  save(name, out);
+  const ok = Object.values(out).filter(x => !x.error && (x.bookmakers || []).some(b => b.markets.length)).length;
+  console.log("College props", year + ":", Object.keys(out).length, "games saved,", ok, "with props. Credits used:", used, "Remaining:", remaining);
+}
+
 (async () => {
+  if (PROPS) { await pullProps(PROPS); return; }
   for (const year of SEASONS) {
     const name = "cfb-lines-" + year, out = load(name);
     out.games = Object.keys(out.games || {}).length ? out.games : await season(year);

@@ -26,6 +26,9 @@ const GAMES = (process.env.GAMES || "REG").toUpperCase().split(","), POST = ["WC
 const TYPES = GAMES.flatMap(t => t === "POST" ? POST : [t]);
 const ALT_ONLY = process.env.ALT_ONLY ? +process.env.ALT_ONLY : null, ALTS = FULL.slice(7);
 const OPEN = process.env.OPEN ? +process.env.OPEN : null;
+// OPEN_LINES=2025,2024,...: one game-line snapshot (spread, moneyline, total) per NFL week at Tuesday noon ET, 30 credits a week,
+// saved to open-lines-<season> by week. Lets the replay test "the total dropped 3+ before kickoff" (Dec 2 review: 14 live games).
+const OPEN_LINES = process.env.OPEN_LINES ? process.env.OPEN_LINES.split(",").map(Number).filter(Boolean) : null;
 const BEFORE_MIN = 45; // snapshot 45 minutes before kickoff (inactives are out, lines are close to final)
 
 let remaining = null, used = 0;
@@ -57,6 +60,32 @@ const slim = ev => ({ id: ev.id, commence_time: ev.commence_time, home_team: ev.
 (async () => {
   const sched = (await getCSV(`${NFLVERSE}/schedules/games.csv`)).filter(g => TYPES.includes(g.game_type));
   const slots = season => { const s = {}; sched.filter(g => +g.season === season && g.gameday && +new Date(g.gameday) < Date.now() - 864e5).forEach(g => { const k = etToUtc(g.gameday, g.gametime); (s[k] = s[k] || []).push(g); }); return Object.keys(s).sort().map(k => ({ kick: k, games: s[k] })); };
+
+  // ---- OPEN_LINES: Tuesday-noon game lines for every week, then stop ----
+  if (OPEN_LINES) {
+    for (const season of OPEN_LINES) {
+      const name = "open-lines-" + season, out = load(name), wk = {};
+      sched.filter(g => +g.season === season && g.gameday && +new Date(g.gameday) < Date.now() - 864e5).forEach(g => { const k = g.game_type === "REG" ? g.week : g.game_type; const t = etToUtc(g.gameday, g.gametime); if (!wk[k] || t < wk[k]) wk[k] = t; });
+      for (const k of Object.keys(wk)) {
+        if (out[k]) continue;
+        if (remaining !== null && remaining < RESERVE) { console.log("Reserve reached, stopping open lines."); break; }
+        // Tuesday 12:00 ET before the week's first kickoff (Thursday games: the Tuesday of that week)
+        const f = new Date(wk[k]), p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(f).map(x => [x.type, x.value]));
+        const back = { Tue: 7, Wed: 1, Thu: 2, Fri: 3, Sat: 4, Sun: 5, Mon: 6 }[p.weekday], d = new Date(Date.UTC(+p.year, +p.month - 1, +p.day)); d.setUTCDate(d.getUTCDate() - back);
+        const at = etToUtc(d.toISOString().slice(0, 10), "12:00").replace(/\.\d+Z$/, "Z"), lo = +new Date(at), hi = lo + 8 * 864e5;
+        try {
+          const j = await get(`${H}/odds?apiKey=${KEY}&date=${at}&bookmakers=${BOOKS}&markets=h2h,spreads,totals&oddsFormat=american`);
+          out[k] = { at: j.timestamp, asked: at, events: (j.data || []).filter(e => { const t = +new Date(e.commence_time); return t >= lo && t <= hi; }).map(slim) };
+        } catch (e) { console.warn("open lines", season, k, e.message); }
+        if (TEST) break;
+      }
+      save(name, out);
+      console.log("Open lines", season + ":", Object.keys(out).length, "weeks,", Object.values(out).reduce((a, w) => a + w.events.length, 0), "games. Credits left:", remaining);
+      if (TEST) break;
+    }
+    console.log("Credits used this run:", used, "Remaining:", remaining);
+    return;
+  }
 
   // ---- OPEN: opening prices for games already saved, then stop ----
   if (OPEN) {
