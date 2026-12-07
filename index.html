@@ -60,6 +60,7 @@ body:before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-
 .bar2 i{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:4px}
 .bar2 b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
 .rl .mk{font-weight:700;width:1.2em;display:inline-block}
+.rl .mk.lv{opacity:.7}
 .tab{font:inherit;font-weight:700;font-size:15px;background:none;border:0;color:var(--muted);padding:12px 10px;flex:1 0 auto;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--flag)}
 .presets{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
@@ -829,7 +830,7 @@ button.ptflb{cursor:pointer}.ptflq{font-size:11px;font-weight:700;color:var(--mu
   <p class="sub hlp">For every pick we save the price when we first posted it and the last price before its game started. If the line moved toward our pick, the betting market agreed with us. Doing that over and over is the earliest sign of a real edge, long before wins and losses settle down.</p>
   <div id="resCLV"></div>
   <h2>Edge signs</h2>
-  <p class="sub hlp">Some situations beat the book's price in every replayed season (unders in wind, unders for underdogs, rested players at home…) and some trail it (overs in wind, overs for big underdogs, stars the public loves). Each pick's signs add or take off a few points; ▲ and ▼ show the total. This is how the signs are doing on real picks since Nov 3.</p>
+  <p class="sub hlp">Some situations beat the book's price (unders in wind, unders for underdogs, overs at home…) and some trail it (overs in wind, overs for big underdogs, pass-heavy teams, stars the public loves). We re-check every sign against the 2023–25 replays and this season's games and keep only the ones both agree on. Each pick's signs add or take off a few points; ▲ and ▼ show the total. This is how the signs are doing on real picks since Nov 3.</p>
   <div id="resEdges"></div>
   <h2>FanDuel vs DraftKings</h2>
   <p class="sub hlp">The same pick (same side, same line) at both apps, checked at the same moment before kickoff. A better price doesn't change the chance to hit; it just pays more when it does.</p>
@@ -1717,7 +1718,7 @@ function legStory(l){
     var pcal=l.pc!=null?l.pc:l.p;
     if(l.p0!=null&&Math.abs(l.p0-pcal)>=0.01)S.how.push("Graded results for picks like this tuned it from "+pct(l.p0)+" to "+pct(pcal));
     if(l.sg&&l.sg.length){var tot=Engine.edgeTotal(l.sg);l.sg.forEach(function(e){S.how.push((e.pts>0?"+":"\u2212")+Math.abs(e.pts)+(Math.abs(e.pts)===1?" pt \u00b7 ":" pts \u00b7 ")+e.t)});
-      S.how.push("Edge signs: "+(tot>0?"+":tot<0?"\u2212":"")+Math.abs(tot)+" pts in all"+(Math.abs(tot)>=Engine.EDGE_CAP?" (the most we allow)":"")+", "+pct(pcal)+" \u2192 "+pct(l.p)+". Each sign beat or trailed the book's price in every replayed season, 2023\u201325.")}
+      S.how.push("Edge signs: "+(tot>0?"+":tot<0?"\u2212":"")+Math.abs(tot)+" pts in all"+(Math.abs(tot)>=Engine.EDGE_CAP?" (the most we allow)":"")+", "+pct(pcal)+" \u2192 "+pct(l.p)+". Each sign is checked against the 2023\u201325 replays and this season's games.")}
     else if(l.kind==="p"&&SPORT==="nfl")S.how.push("Edge signs: none apply to this pick");
   }else{
     var t0=l.t.replace(/^1/,""),h1=l.t.charAt(0)==="1",side=/^(ml|sp)/.test(t0),tm=side?(/-a$/.test(t0)?m.away:m.home):null,isH=tm&&tm===m.home,op=side?(isH?m.away:m.home):null;
@@ -2123,7 +2124,8 @@ function renderTeamLower(){
   $("teamNote").textContent=r.g?"Same-game parlays from "+r.g.away+" at "+r.g.home+", so your book's payout will be lower than shown.":"No game this week.";
   if(r.g&&+new Date(r.g.t)<=Date.now()){var LG=gameLeg(r.g,m.away===v?"ml-a":"ml-h"),lvG=r.g.live&&r.g.live.state==="in";
     $("teamNote").textContent="This game has started, so its pre-game parlays are gone."+(lvG?" The only live pick is the moneyline, and only while ESPN gives the team 25%+ to win.":" Live scores come from ESPN on this phone; none yet for this game.");
-    $("pr-team").innerHTML=LG.live?'<div class="card islive">'+liveLine(r.g)+'<div class="line"><b>Live</b>'+gpick(r.g,LG.t)+'</div><p class="sub lvnote">Tap to add it to your slip. '+esc(teamName(v))+' at '+Math.round(LG.p*100)+'% is '+esc(liveWhy(LG))+'; the price is '+esc(livePrice(LG))+'. Prices move every play, so check the app.</p></div>':'<p class="empty">'+(lvG?esc(teamName(v))+" are under 25% to win live (ESPN or the live price), so they can't go in a parlay right now.":"Nothing to pick from this game right now.")+'</p>'}
+    $("pr-team").innerHTML=LG.live?'<div class="card islive">'+liveLine(r.g)+'<div class="line"><b>Live</b>'+gpick(r.g,LG.t)+'</div><p class="sub lvnote">Tap to add it to your slip. '+esc(teamName(v))+' at '+Math.round(LG.p*100)+'% is '+esc(liveWhy(LG))+'; the price is '+esc(livePrice(LG))+'. Prices move every play, so check the app.</p></div>':'<p class="empty">'+(lvG?esc(teamName(v))+" are under 25% to win live (ESPN or the live price), so they can't go in a parlay right now.":"Nothing to pick from this game right now.")+'</p>'
+    var RC=CARDS&&CARDS.cards&&CARDS.cards[r.g.id];if(RC)$("pr-team").innerHTML+='<h3 class="sub" style="margin:14px 0 6px">Our picks locked at kickoff, graded live</h3>'+cardHTML(RC,true).replace('data-lcard=','data-lopen="1" data-lcard=')}
   else renderPresetRow("pr-team",r.l,"t");
   renderTeamPicks(r.g?r.g.id:"",v);
   renderTeamHist(v,m.away===v?m.home:m.away);
@@ -2489,7 +2491,7 @@ function liveFetch(force){
       if(o.state==="in"&&!o.wp){var pu="https://sports.core.api.espn.com/v2/sports/"+path.replace("/","/leagues/")+"/events/"+o.id+"/competitions/"+o.id+"/probabilities?limit=1";
         jobs.push(scGet(pu).then(function(r){var n=r&&r.pageCount;if(!n)return null;return n===1?r:scGet(pu+"&page="+n)}).then(function(r){var it=r&&r.items&&r.items[r.items.length-1];if(it&&it.homeWinPercentage!=null)o.wp={h:+it.homeWinPercentage,a:+it.awayWinPercentage}}).catch(function(){}))}});
     return Promise.all(jobs)}).then(function(){LIVE.fail=0}).catch(function(){LIVE.fail++})
-  .then(function(){LIVE.at=Date.now();LIVE.busy=false;liveApply();liveAuto()})}
+  .then(function(){LIVE.at=Date.now();LIVE.busy=false;liveApply();liveAuto();lboxFetch()})}
 // Live sportsbook moneylines (live.json, pulled every 5 min by GitHub while a game is on; NFL and college football)
 function liveOdds(){if(SPORT!=="nfl"&&SPORT!=="cfb")return Promise.resolve();return fetch(DIR+"live.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.events)return;
   var m={};Object.keys(j.events).forEach(function(id){m[id]={at:j.fetchedAt,books:j.events[id].books}});LIVE.odds=m;Object.keys(m).forEach(function(id){if(LIVE.g[id])LIVE.g[id].odds=m[id]})}).catch(function(){})}
@@ -2852,15 +2854,47 @@ function renderCards(){
   $("cardFilt").innerHTML=keys.length?'<label class="sub" style="margin:0">Team <select id="cardTeam" class="sel"><option value="">All teams ('+L.length+' games)</option>'+keys.map(function(k){return'<option value="'+esc(k)+'"'+(k===CARDTEAM?" selected":"")+'>'+esc(tm[k])+'</option>'}).join("")+'</select></label>':"";
   if(CARDTEAM)L=L.filter(function(c){return c.aa===CARDTEAM||c.ha===CARDTEAM});
   if(!L.length){$("resCards").innerHTML='<p class="empty">The first report cards lock when '+(SPORT==="nba"?"tonight's":"this week's")+' games tip off and get graded after the box scores post.</p>';return}
-  var mark={won:"✓",lost:"✗",push:"–",void:"–",pending:"…"};
-  $("resCards").innerHTML=L.slice(0,CARDSHOW).map(function(c,i){
-    var secs=["pieces","straights","tds"].filter(function(k){return c[k]&&c[k].legs.length});
-    var tally=secs.map(function(k){var x=c[k],h=x.hit||0,n=x.graded||0;return'<div><span class="num">'+(c.status==="open"?"–":h+'<small style="font-size:15px;color:var(--muted)">/'+(n||x.legs.length)+'</small>')+'</span><span>'+secLabel(k)+'<br>books expected '+x.bookExp.toFixed(1)+'</span></div>'}).join("");
-    var lists=secs.map(function(k){return'<details><summary>'+secLabel(k)+' ('+c[k].legs.length+')</summary><ul class="rl">'+c[k].legs.map(function(l){var r=l.result||"pending";return'<li><span><span class="mk">'+mark[r]+'</span>'+esc(l.nm)+(l.es?' <small class="clv '+(l.es>0?"up":"dn")+'">'+(l.es>0?"▲+":"▼−")+Math.abs(l.es)+'</small>':"")+(l.actual!==undefined&&!l.td?' <small style="color:var(--muted)">('+l.actual+')</small>':"")+(r==="void"?' <small style="color:var(--muted)">(didn\'t play)</small>':"")+(l.a1!==undefined&&l.a1!==l.a?' <small class="clv '+(impA(l.a)>impA(l.a1)?"up":"dn")+'">'+(impA(l.a)>impA(l.a1)?"▲":"▼")+" posted at "+fmt(l.a1)+'</small>':"")+'</span><span>'+fmt(l.a)+'</span></li>'}).join("")+'</ul></details>'}).join("");
-    return'<div class="card rc"><h3><span>'+esc(c.away)+' <span>at</span> '+esc(c.home)+' <span>· '+when(c.t)+'</span></span><span class="badge '+(c.status==="graded"?"won":"")+'">'+(c.status==="graded"?"Final":"Live")+'</span></h3><div class="tally">'+tally+'</div>'+lists+
-      (c.status==="graded"?'<p style="margin:10px 0 0"><button class="btn" data-share="'+esc(c.ev)+'">Share image</button></p>':"")+'</div>'}).join("")+
+  $("resCards").innerHTML=L.slice(0,CARDSHOW).map(function(c){return cardHTML(c)}).join("")+
     (L.length>CARDSHOW?'<button class="more" id="moreCards">Show more games</button>':"");
 }
+// One game's report card. While the game is on (or final but not graded yet), each player pick is graded live from ESPN's box
+// score on this phone (LBOX, see lboxFetch): ✓ an over already cleared / an under that held at the final, ✗ an under already
+// broken / an over that fell short at the final, … still going, with "has 45, needs 70". The official grade still comes from the
+// box score after the game (picks.js), and replaces these marks.
+function cardHTML(c,open){
+  var mark={won:"✓",lost:"✗",push:"–",void:"–",pending:"…"},LB=c.status!=="graded"&&LBOX[c.ev]||null;
+  var secs=["pieces","straights","tds"].filter(function(k){return c[k]&&c[k].legs.length});
+  var tally=secs.map(function(k){var x=c[k],h=x.hit||0,n=x.graded||0,lv=null;
+    if(LB){lv={w:0,l:0};x.legs.forEach(function(l){var g=liveGrade(l,LB);if(g&&g.r==="won")lv.w++;else if(g&&g.r==="lost")lv.l++})}
+    return'<div><span class="num">'+(lv?lv.w+'<small style="font-size:15px;color:var(--muted)">/'+x.legs.length+'</small>':c.status==="open"?"–":h+'<small style="font-size:15px;color:var(--muted)">/'+(n||x.legs.length)+'</small>')+'</span><span>'+secLabel(k)+(lv?' · hit so far'+(lv.l?', '+lv.l+' missed':''):'')+'<br>books expected '+x.bookExp.toFixed(1)+'</span></div>'}).join("");
+  var lists=secs.map(function(k){return'<details'+(open?" open":"")+'><summary>'+secLabel(k)+' ('+c[k].legs.length+')</summary><ul class="rl">'+c[k].legs.map(function(l){var r=l.result||"pending",g=r==="pending"&&LB?liveGrade(l,LB):null;
+    return'<li><span><span class="mk'+(g&&g.r!=="pending"?" lv":"")+'">'+(g?mark[g.r]:mark[r])+'</span>'+esc(l.nm)+(l.es?' <small class="clv '+(l.es>0?"up":"dn")+'">'+(l.es>0?"▲+":"▼−")+Math.abs(l.es)+'</small>':"")+(l.actual!==undefined&&!l.td?' <small style="color:var(--muted)">('+l.actual+')</small>':"")+(r==="void"?' <small style="color:var(--muted)">(didn\'t play)</small>':"")+(g?' <small style="color:var(--muted)">('+esc(g.t)+')</small>':"")+(l.a1!==undefined&&l.a1!==l.a?' <small class="clv '+(impA(l.a)>impA(l.a1)?"up":"dn")+'">'+(impA(l.a)>impA(l.a1)?"▲":"▼")+" posted at "+fmt(l.a1)+'</small>':"")+'</span><span>'+fmt(l.a)+'</span></li>'}).join("")+'</ul></details>'}).join("");
+  var badge=c.status==="graded"?"Final":LB&&LB.state==="post"?"Final, not graded yet":"Live";
+  return'<div class="card rc" data-lcard="'+esc(c.ev)+'"><h3><span>'+esc(c.away)+' <span>at</span> '+esc(c.home)+' <span>· '+when(c.t)+'</span></span><span class="badge '+(c.status==="graded"?"won":"")+'">'+badge+'</span></h3>'+
+    (LB?'<p class="sub lvnote">'+(LB.state==="in"?"🔴 "+esc(LB.detail||"Live")+" · ":"Final · ")+esc(LB.score||"")+' · graded live from ESPN\'s box score on this phone, checked '+new Date(LB.at).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})+'. The official grade comes after the game.</p>':"")+
+    '<div class="tally">'+tally+'</div>'+lists+
+    (c.status==="graded"?'<p style="margin:10px 0 0"><button class="btn" data-share="'+esc(c.ev)+'">Share image</button></p>':"")+'</div>'}
+// ---------- Live grading (Dec 7): the locked report-card picks, graded while the game is on (ESPN box score, free) ----------
+var LBOX={}; // our event id -> {at, state ("in"/"post"), detail, score, rows (scBox)}
+// {r:"won"|"lost"|"pending", t:"has 45, needs 70"} for one player pick, or null when the player has no stats yet
+function liveGrade(l,LB){if(!LB||l.kind!=="p"||!l.player)return null;var row=LB.rows[scNorm(l.player)],fin=LB.state==="post";
+  if(!row)return fin?{r:"pending",t:"no stats in ESPN's box score; graded after the game"}:{r:"pending",t:"no stats yet"};
+  var v=scStat(row,l.td?"Anytime TD":l.label);if(v==null)return null;
+  if(l.td)return v>0?{r:"won",t:"scored"}:{r:fin?"lost":"pending",t:fin?"no TD":"no TD yet"};
+  var need=Math.floor(l.line)+1;
+  if(l.side==="under")return v>l.line?{r:"lost",t:"at "+v+", went over "+l.line}:fin?{r:"won",t:"finished at "+v}:{r:"pending",t:"at "+v+", must stay under "+need};
+  return v>l.line?{r:"won",t:"has "+v}:fin?{r:"lost",t:"finished at "+v+", needed "+need}:{r:"pending",t:"has "+v+", needs "+need}}
+// Report cards whose game is on or just ended: get each box score at most every 2 minutes (and once more at the final)
+function lboxFetch(){
+  if(!CARDS||!CARDS.cards||SPORT==="cbb")return;var path=ESPN_PATH[SPORT],base="https://site.api.espn.com/apis/site/v2/sports/"+path;
+  var gs=Object.keys(LIVE.g).filter(function(ev){var L=LIVE.g[ev],c=CARDS.cards[ev],B=LBOX[ev];if(!L||!c||c.status==="graded"||!L.id||(L.state!=="in"&&L.state!=="post"))return false;
+    return!B||(B.state!=="post"&&(L.state==="post"||Date.now()-B.at>110e3))});
+  if(!gs.length)return;
+  Promise.all(gs.map(function(ev){var L=LIVE.g[ev];return scGet(base+"/summary?event="+L.id).then(function(sum){
+    LBOX[ev]={at:Date.now(),state:L.state,detail:L.detail,score:L.aa+" "+L.as+" – "+L.ha+" "+L.hs,rows:scBox(sum)}}).catch(function(){})})).then(lboxPaint)}
+function lboxPaint(){document.querySelectorAll("[data-lcard]").forEach(function(el){var c=CARDS.cards[el.getAttribute("data-lcard")];if(!c)return;
+  var open=[].slice.call(el.querySelectorAll("details")).map(function(d){return d.open}),d=document.createElement("div");d.innerHTML=cardHTML(c,el.hasAttribute("data-lopen"));var n=d.firstChild;
+  if(el.hasAttribute("data-lopen"))n.setAttribute("data-lopen","1");[].slice.call(n.querySelectorAll("details")).forEach(function(x,i){if(open[i]!==undefined)x.open=open[i]});el.replaceWith(n)})}
 // Draws a game's report card as a 1080x1350 image for posting
 function shareCard(ev){
   var c=CARDS.cards[ev];if(!c)return;

@@ -81,7 +81,7 @@ Filters: kickoff window chips, division/conference, team (★ team's game first)
 - **My bets** (this phone only): **🔄 Check scores** pulls live and final scores (and player stats for props) from ESPN on the phone; live picks show "🔴 3rd 8:12 · MIN 10 – DET 17" and prop progress; rechecks every 2 min while a game is live and Results is open. **📷 Add bets from a screenshot** of FanDuel My Bets or a DraftKings receipt (read on the phone), **📋 Paste screenshot**, paste text, or **Add bets from a code**. Picks grade themselves from final scores and box scores.
 - **How our picks did:** every auto-built slip, locked at FanDuel's price at first kickoff, graded later; individual pick hit rates.
 - **FanDuel vs DraftKings:** the same picks at both apps: who paid more, $10 on each pick and each parlay at each app's price, by bet type.
-- **Beating the closing line**, **Game report cards** (Safe picks / Straights / Anytime TD vs books expected), **By section**, **What's working** (each bet type: hit %, what we said, how we adjust).
+- **Beating the closing line**, **Game report cards** (Safe picks / Straights / Anytime TD vs books expected) (while a game is on, each locked player pick is graded live from ESPN's box score on the phone: ✓ already cleared, ✗ already broken, … "has 45, needs 70"; badge Live / "Final, not graded yet"; the same card shows on a started game's team page under "Our picks locked at kickoff, graded live"), **By section**, **What's working** (each bet type: hit %, what we said, how we adjust).
 - **Estimate vs reality:** graded picks by % bucket.
 
 ### Honest % line (every sport, Nov 16)

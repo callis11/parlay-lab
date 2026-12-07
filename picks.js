@@ -365,7 +365,11 @@ function gradeLeg(l, games, stats) {
   // Dec 2 review: receiving yards and receptions OVERS run 4-7 pts under our % live (weeks 10-12, ~2,100 legs priced -120 or
   // shorter) while 2023-25 says they're honest, and the replay's 9,000+ legs per category drowned the live ones. These two
   // over markets lean on this season: replay at 0.1 weight (out-of-sample Brier better in all 3 week splits). Everything else keeps 0.5.
-  const pastW = cat => /^(Receiving yards|Receptions)\|/.test(cat) ? 0.1 : 0.5;
+  // Dec 7: the newer market types (attempts, completions, INTs, carries, sacks, tackles, kicking) got one replay season (2025,
+  // backtest/raw/deep-2025). Out-of-sample on live weeks 11-14 the best weight was 0.1-0.25 overall, and 0 in the last two weeks
+  // (2025 and this season disagree: e.g. INT overs ran 6 pts cold in 2025, hot live), so they get a light 0.1.
+  const NEWER = /^(Pass attempts|Completions|Interceptions thrown|Rush attempts|Sacks|Solo tackles|Tackles \+ assists|Tackle assists|Field goals|Kicking points)( under)?\|/;
+  const pastW = cat => /^(Receiving yards|Receptions)\|/.test(cat) || NEWER.test(cat) ? 0.1 : 0.5;
   for (const x of past) { const c = byCat[x[0]] = byCat[x[0]] || { n: 0, hits: 0, exp: 0 }, w = pastW(x[0]); c.n += w; c.exp += w * x[1]; c.hits += w * x[2]; }
   // The same slip can be saved under two groups ("Most likely to hit" and the day's own slate make the identical slip; NBA:
   // about a third of slips). Count it once in the slip-type records (Dec 2 review).

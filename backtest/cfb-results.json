@@ -1,0 +1,389 @@
+{
+ "builtAt": "2026-12-07T20:35:36.023Z",
+ "season": 2025,
+ "games": 380,
+ "skipped": {
+  "no props": 13,
+  "engine: no game": 3,
+  "no ESPN box score": 4
+ },
+ "byMarket": {
+  "Anytime TD": {
+   "n": 2961,
+   "w": 850,
+   "profit": -4985.74,
+   "exp": 907.88,
+   "book": 950.58
+  },
+  "Passing yards": {
+   "n": 337,
+   "w": 155,
+   "profit": -448.47,
+   "exp": 184.2,
+   "book": 171.1
+  },
+  "Passing yards under": {
+   "n": 337,
+   "w": 182,
+   "profit": 60.39,
+   "exp": 170.48,
+   "book": 171.1
+  },
+  "Receiving yards": {
+   "n": 1021,
+   "w": 514,
+   "profit": -514.69,
+   "exp": 534.24,
+   "book": 517.97
+  },
+  "Receiving yards under": {
+   "n": 1021,
+   "w": 507,
+   "profit": -646.56,
+   "exp": 478.69,
+   "book": 517.97
+  },
+  "Rushing yards": {
+   "n": 611,
+   "w": 271,
+   "profit": -1001.69,
+   "exp": 296.85,
+   "book": 309.9
+  },
+  "Rushing yards under": {
+   "n": 611,
+   "w": 340,
+   "profit": 290.29,
+   "exp": 296.41,
+   "book": 310.45
+  },
+  "Receptions": {
+   "n": 568,
+   "w": 275,
+   "profit": -445.12,
+   "exp": 290.78,
+   "book": 283.57
+  },
+  "Receptions under": {
+   "n": 568,
+   "w": 293,
+   "profit": -319.19,
+   "exp": 278.58,
+   "book": 295.4
+  }
+ },
+ "byCat": {
+  "Anytime TD|even": {
+   "n": 247,
+   "w": 107,
+   "profit": -307.12,
+   "exp": 107.29,
+   "book": 117.62
+  },
+  "Anytime TD|dog": {
+   "n": 2146,
+   "w": 509,
+   "profit": -3604.5,
+   "exp": 518.57,
+   "book": 573.17
+  },
+  "Passing yards|even": {
+   "n": 332,
+   "w": 153,
+   "profit": -436.17,
+   "exp": 181.67,
+   "book": 168.56
+  },
+  "Passing yards under|even": {
+   "n": 332,
+   "w": 179,
+   "profit": 53.84,
+   "exp": 167.95,
+   "book": 168.56
+  },
+  "Receiving yards|even": {
+   "n": 981,
+   "w": 496,
+   "profit": -454.14,
+   "exp": 513.64,
+   "book": 497.68
+  },
+  "Receiving yards under|even": {
+   "n": 981,
+   "w": 485,
+   "profit": -661.49,
+   "exp": 458.73,
+   "book": 497.68
+  },
+  "Rushing yards|even": {
+   "n": 595,
+   "w": 264,
+   "profit": -973.64,
+   "exp": 288.75,
+   "book": 301.87
+  },
+  "Rushing yards under|even": {
+   "n": 591,
+   "w": 327,
+   "profit": 254.28,
+   "exp": 286.13,
+   "book": 300.02
+  },
+  "Anytime TD|fav": {
+   "n": 291,
+   "w": 154,
+   "profit": -373.51,
+   "exp": 181.8,
+   "book": 168.9
+  },
+  "Receptions|dog": {
+   "n": 102,
+   "w": 40,
+   "profit": -104.2,
+   "exp": 43.56,
+   "book": 42.33
+  },
+  "Receptions under|fav": {
+   "n": 275,
+   "w": 166,
+   "profit": 30.92,
+   "exp": 140.84,
+   "book": 157.26
+  },
+  "Receptions|fav": {
+   "n": 201,
+   "w": 117,
+   "profit": -40.76,
+   "exp": 114.8,
+   "book": 114.29
+  },
+  "Receptions under|dog": {
+   "n": 64,
+   "w": 25,
+   "profit": -63.6,
+   "exp": 26.34,
+   "book": 26.39
+  },
+  "Receptions under|even": {
+   "n": 203,
+   "w": 87,
+   "profit": -298.64,
+   "exp": 97.62,
+   "book": 97.8
+  },
+  "Receptions|even": {
+   "n": 239,
+   "w": 107,
+   "profit": -261.88,
+   "exp": 119.73,
+   "book": 114.39
+  },
+  "Anytime TD|dog|flag": {
+   "n": 207,
+   "w": 28,
+   "profit": -741.5,
+   "exp": 53.09,
+   "book": 43.58
+  },
+  "Anytime TD|big fav": {
+   "n": 49,
+   "w": 38,
+   "profit": 10.18,
+   "exp": 35.5,
+   "book": 35.7
+  },
+  "Anytime TD|even|flag": {
+   "n": 8,
+   "w": 4,
+   "profit": 0.29,
+   "exp": 3.83,
+   "book": 3.79
+  },
+  "Receiving yards|even|flag": {
+   "n": 40,
+   "w": 18,
+   "profit": -60.55,
+   "exp": 20.59,
+   "book": 20.3
+  },
+  "Receiving yards under|even|flag": {
+   "n": 40,
+   "w": 22,
+   "profit": 14.93,
+   "exp": 19.96,
+   "book": 20.3
+  },
+  "Receptions|even|flag": {
+   "n": 12,
+   "w": 7,
+   "profit": 20.04,
+   "exp": 5.76,
+   "book": 5.71
+  },
+  "Receptions under|even|flag": {
+   "n": 8,
+   "w": 5,
+   "profit": 20.38,
+   "exp": 3.78,
+   "book": 3.84
+  },
+  "Rushing yards|even|flag": {
+   "n": 15,
+   "w": 7,
+   "profit": -18.05,
+   "exp": 7.67,
+   "book": 7.62
+  },
+  "Rushing yards under|even|flag": {
+   "n": 15,
+   "w": 8,
+   "profit": 0.8,
+   "exp": 7.55,
+   "book": 7.62
+  },
+  "Rushing yards under|fav": {
+   "n": 5,
+   "w": 5,
+   "profit": 35.21,
+   "exp": 2.74,
+   "book": 2.81
+  },
+  "Receptions|dog|flag": {
+   "n": 7,
+   "w": 2,
+   "profit": -23.4,
+   "exp": 3.02,
+   "book": 2.96
+  },
+  "Receptions under|fav|flag": {
+   "n": 17,
+   "w": 9,
+   "profit": -20.24,
+   "exp": 9.56,
+   "book": 9.67
+  },
+  "Receptions|fav|flag": {
+   "n": 7,
+   "w": 2,
+   "profit": -34.91,
+   "exp": 3.91,
+   "book": 3.88
+  },
+  "Anytime TD|fav|flag": {
+   "n": 12,
+   "w": 9,
+   "profit": 26.85,
+   "exp": 7.09,
+   "book": 7.11
+  },
+  "Passing yards|even|flag": {
+   "n": 5,
+   "w": 2,
+   "profit": -12.3,
+   "exp": 2.54,
+   "book": 2.54
+  },
+  "Passing yards under|even|flag": {
+   "n": 5,
+   "w": 3,
+   "profit": 6.55,
+   "exp": 2.54,
+   "book": 2.54
+  },
+  "Rushing yards|dog": {
+   "n": 1,
+   "w": 0,
+   "profit": -10,
+   "exp": 0.44,
+   "book": 0.42
+  },
+  "Receptions under|dog|flag": {
+   "n": 1,
+   "w": 1,
+   "profit": 12,
+   "exp": 0.43,
+   "book": 0.43
+  },
+  "Anytime TD|big fav|flag": {
+   "n": 1,
+   "w": 1,
+   "profit": 3.57,
+   "exp": 0.71,
+   "book": 0.71
+  }
+ },
+ "byP": {
+  "0": {
+   "n": 83,
+   "w": 4,
+   "profit": -425,
+   "exp": 7.04,
+   "book": 7.3
+  },
+  "1": {
+   "n": 727,
+   "w": 106,
+   "profit": -1172.5,
+   "exp": 112.82,
+   "book": 120.07
+  },
+  "2": {
+   "n": 839,
+   "w": 186,
+   "profit": -1808,
+   "exp": 208.82,
+   "book": 226.58
+  },
+  "3": {
+   "n": 707,
+   "w": 242,
+   "profit": -946.9,
+   "exp": 242.23,
+   "book": 264.19
+  },
+  "4": {
+   "n": 3012,
+   "w": 1446,
+   "profit": -2302.54,
+   "exp": 1418.29,
+   "book": 1496.41
+  },
+  "5": {
+   "n": 2384,
+   "w": 1222,
+   "profit": -1283.69,
+   "exp": 1262.09,
+   "book": 1235.37
+  },
+  "6": {
+   "n": 221,
+   "w": 141,
+   "profit": 11.59,
+   "exp": 141.53,
+   "book": 134.27
+  },
+  "7": {
+   "n": 57,
+   "w": 36,
+   "profit": -80.53,
+   "exp": 41.19,
+   "book": 39.77
+  },
+  "8": {
+   "n": 5,
+   "w": 4,
+   "profit": -3.21,
+   "exp": 4.1,
+   "book": 4.08
+  }
+ },
+ "fallback": {
+  "Anytime TD": {
+   "n": 404,
+   "w": 89,
+   "profit": -822.73,
+   "exp": 102.73,
+   "book": 105.72
+  }
+ }
+}

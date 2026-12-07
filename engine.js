@@ -120,13 +120,18 @@
   function edgeSigns(p, side, r, ctx) {
     var S = [], over = side !== "under", un = !over, lab = p.label || "", pr = /Pass|Rece/.test(lab), rec = /Receiv/.test(lab);
     var windy = !ctx.dome && ctx.wind >= 15, breezy = !ctx.dome && ctx.wind >= 10 && ctx.wind < 15, w = ctx.wind;
-    if (over && windy) S.push({ pts: -5, t: "Wind " + w + " mph: overs fall well short in wind" });
+    // Dec 7 re-test: wind -5 / +4 were too big. Replay 2023-25: wind overs hit 2.0 pts under the % without the sign, unders 2.2 over
+    // (4,785 / 1,507 legs); live weeks 11-14 (4 windy games) went the other way. Cut to -2 / +2.
+    if (over && windy) S.push({ pts: -2, t: "Wind " + w + " mph: overs fall short in wind" });
     if (over && breezy && pr) S.push({ pts: -1, t: "Wind " + w + " mph: a little drag on passing" });
-    if (un && windy) S.push({ pts: 4, t: "Wind " + w + " mph: unders cash more in wind" });
+    if (un && windy) S.push({ pts: 2, t: "Wind " + w + " mph: unders cash more in wind" });
     if (ctx.tsp !== undefined && ctx.tsp !== null && ctx.tsp >= 4.5) S.push(over ? { pts: -2, t: "His team is a " + ctx.tsp + "-pt underdog: overs on dogs trail the book" } : { pts: 2, t: "His team is a " + ctx.tsp + "-pt underdog: unders on dogs beat the book" });
-    if (un && /Rushing yards|Receptions|Rush \+ rec/.test(lab) && !p.td) S.push({ pts: 1.5, t: "Unders on " + lab.toLowerCase() + " beat the book every replayed season" });
+    // Dec 7 re-test: OFF (was +1.5 "Unders on <market> beat the book every replayed season"). With calibration learning these
+    // unders, the sign over-shot: replay -0.9 pts vs the % without it (12,623 legs), live weeks 10-14 -0.2, Brier worse in both.
+    if (un && /Rushing yards|Receptions|Rush \+ rec/.test(lab) && !p.td) { /* was +1.5 */ }
     if (p.oppF !== undefined && p.oppF !== null) {
-      if (un && p.oppF < 0.98) S.push({ pts: 1.5, t: (p.opp || "Opponent") + " allow less than average here" });
+      // Dec 7 re-test: OFF (was +1.5). Replay +0.1 vs the % without it (8,846 legs: the sign added nothing), live weeks 10-14 -2.9 (856 legs).
+      if (un && p.oppF < 0.98) { /* was +1.5: "<opp> allow less than average here" */ }
       // Dec 2 review: OFF. Overs vs a soft defense hit 4.8 pts BELOW the % before signs (4,302 legs, below every week 9-12).
       if (over && p.oppF > 1.01) { /* was +1: "<opp> allow more than average here" */ }
     }
@@ -135,8 +140,11 @@
     // (train 9-11 test 12: -0.44e-3; train 9-10 test 11-12: -0.42e-3). The minus signs on overs keep working and stay.
     // Re-test with the rest of the signs after the season (replay 2023-25 said +1.2 / +1.9 / +0.9).
     if (over && ctx.rest >= 8 && ctx.rest <= 10) { /* was +1.5: "N days of rest: rested players clear overs more" */ }
-    if (over && ctx.home === true) { /* was +1: "At home: overs do a little better at home" */ }
-    if (over && ctx.home === false && !ctx.dome && ctx.wind !== undefined) S.push({ pts: -1.5, t: "Away, outdoors: overs on the road trail the book" });
+    // Dec 7 re-test: home is back ON at +1. Replay +2.8 pts vs the % without it (39,286 legs, Brier better all 3 seasons); live
+    // weeks 10-14 +1.2 (5,021 legs, Brier better weeks 11-14). Soft defense and rest stay off (replay +3.3/+2.9, live -1.1/-0.6).
+    if (over && ctx.home === true) S.push({ pts: 1, t: "At home: overs do a little better at home" });
+    // Dec 7 re-test: OFF (was -1.5 "Away, outdoors"). Replay +0.4 vs the % without it (24,546 legs, Brier worse all 3 seasons), live +0.4.
+    if (over && ctx.home === false && !ctx.dome && ctx.wind !== undefined) { /* was -1.5 */ }
     if (over && pr && p.pass3 >= 0.61) S.push({ pts: -2, t: "His team passes on " + Math.round(100 * p.pass3) + "% of plays lately; that usually cools off" });
     if (over && rec && p.tgt3 >= 0.2) S.push({ pts: -1.5, t: "Star target (" + Math.round(100 * p.tgt3) + "% of targets): the public bets his overs, so the price is tight" });
     if ((ctx.week && ctx.week <= 4) || (p.gp !== undefined && p.gp !== null && p.gp <= 2)) S.push({ pts: -1, t: "Early season: fewer games to go on, picks run a little worse" });

@@ -37,6 +37,12 @@ function grade(l, g, rows, played) {
   if (l.side === "under") return v < l.line ? "won" : v > l.line ? "lost" : "push";
   return v > l.line ? "won" : "lost";
 }
+const MAIN7 = new Set(["Passing yards", "Rushing yards", "Receiving yards", "Receptions", "Passing TDs", "Rush + rec yards", "Anytime TD"]);
+// graded-legs.json feeds picks.js calibration, which compares hits with the % BEFORE calibration and edge signs (live rows
+// store p0; game lines here always did). Dec 7: prop rows stored the shown % (after calibration when CALIB=1), so the replay
+// half of every prop factor was measured against an already-corrected %. GRADED_P=shown keeps the old behavior for tests.
+const gp = sd => process.env.GRADED_P === "shown" || sd.p0 === undefined ? sd.p : sd.p0;
+const SIGNS = process.env.SIGNS === "1", SROWS = [], { keyOf } = require("../tools/sign-retest.js");
 const pBucket = p => Math.min(9, Math.floor(p * 10)); // 0-10%, 10-20%, ... 90-100%
 const imp = a => 1 / dec(a);
 
@@ -60,6 +66,13 @@ const imp = a => 1 / dec(a);
 
   for (const season of seasons) {
     const lines = load("lines-" + season), props = load("props-" + season) || {};
+    // Newer market types (backtest/raw/deep-<season>, fetch.js DEEP: attempts, completions, INTs, carries, kicking, tackles, sacks),
+    // pulled at the same pre-kickoff time as the main props: merge them into each game's books, like fetch-odds.js does live.
+    const deep = load("deep-" + season); let deepN = 0;
+    if (deep) for (const id in deep) { const d = deep[id], ev = props[id]; if (!d || d.error || !ev || ev.error) continue; deepN++;
+      for (const db of d.bookmakers || []) { let b = (ev.bookmakers = ev.bookmakers || []).find(x => x.key === db.key); if (!b) { b = { key: db.key, title: db.title, markets: [] }; ev.bookmakers.push(b); }
+        const keys = new Set((db.markets || []).map(m => m.key)); b.markets = b.markets.filter(m => !keys.has(m.key)).concat(db.markets || []); } }
+    if (deep) console.log(season, "newer market types merged for", deepN, "games");
     const [statsNow, statsPrev, injuries] = await Promise.all([
       getCSV(`${NFLVERSE}/stats_player/stats_player_week_${season}.csv`),
       getCSV(`${NFLVERSE}/stats_player/stats_player_week_${season - 1}.csv`),
@@ -167,8 +180,8 @@ const imp = a => 1 / dec(a);
         if (!rows) continue;
         const opp = p.team === m.home ? m.away : m.home;
         for (const r of p.rungs) {
-          const sides = [{ side: "over", a: r.a, p: r.p }];
-          if (r.under !== undefined && !p.td) sides.push({ side: "under", a: r.under, p: r.p === undefined ? undefined : 1 - r.p });
+          const sides = [{ side: "over", a: r.a, p: r.p, p0: r.p0 }];
+          if (r.under !== undefined && !p.td) sides.push({ side: "under", a: r.under, p: r.p === undefined ? undefined : 1 - r.p, p0: r.pu0 !== undefined ? r.pu0 : r.p0 === undefined ? undefined : 1 - r.p0 });
           for (const sd of sides) {
             const leg = { kind: "p", player: p.player, label: p.label, td: p.td, line: r.line, side: sd.side, a: sd.a, p: sd.p };
             const res = grade(leg, games[m.gid], rows, PLAYED[m.gid]); if (res !== "won" && res !== "lost") continue;
@@ -184,6 +197,11 @@ const imp = a => 1 / dec(a);
             }
             if (sd.p === undefined || r.n < 6) continue;
             if (sd.a < -400 || sd.a > 250) { if (!(p.td || sd.side === "over")) continue; }
+            // SIGNS=1: one row per rated leg with the % before edge signs and the signs that fired (tools/sign-retest.js report)
+            if (SIGNS && sd.a >= -400 && sd.a <= 250) { const pc = sd.side === "over" ? r.pc : r.pcU, sg = (sd.side === "over" ? r.sg : r.sgU) || [];
+              if (pc !== undefined) { const over = sd.side === "over", hyp = [], gm = data.games[p.ev] || {}, isHome = p.team ? p.team === m.home : undefined, rest = gm.rest && p.team ? gm.rest[p.team] : null;
+                if (over && p.oppF > 1.01) hyp.push("OFF soft D over +1"); if (over && rest >= 8 && rest <= 10) hyp.push("OFF rest 8-10 over +1.5"); if (over && isHome === true) hyp.push("OFF home over +1");
+                SROWS.push({ wk: season, ev: p.ev, mk: p.label, side: sd.side, a: sd.a, pc: +pc.toFixed(4), on: sg.map(x => [keyOf(x.t), x.pts]), hyp, won: won ? 1 : 0 }); } }
             if (!p.td && sd.a >= -400 && sd.a <= 250 && OPENL[p.ev] !== undefined) { const dt = g.legs["ov"].pt - OPENL[p.ev], b = dt <= -3 ? "fell 3+" : dt < -0.5 ? "fell 1-2.5" : dt <= 0.5 ? "flat" : dt < 3 ? "rose 1-2.5" : "rose 3+";
               const TM = R.totalMove = R.totalMove || {};
               for (const k of [sd.side + "|" + b, sd.side + "|" + b + "|" + season].concat(sd.p >= 0.5 ? [sd.side + "|" + b + "|50+"] : [])) { const T = TM[k] = TM[k] || { n: 0, w: 0, exp: 0, book: 0, games: {} }; T.n++; T.w += won ? 1 : 0; T.exp += sd.p; T.book += 1 / dec(sd.a) / 1.045; T.games[p.ev] = 1; } }
@@ -228,12 +246,38 @@ const imp = a => 1 / dec(a);
             }
             const cat = Engine.category(leg);
             add(R.legs.byCat, cat, won, sd.a, sd.p); add(R.legs.byMarket, cat.split("|")[0], won, sd.a, sd.p); add(R.legs.byP, pBucket(sd.p), won, sd.a, sd.p);
-            graded.push([cat, +sd.p.toFixed(3), won ? 1 : 0, first]);
+            graded.push([cat, +gp(sd).toFixed(3), won ? 1 : 0, first]);
             // the live report card's sections, rebuilt per game
             const gk = p.ev, item = { k: p.player + "|" + p.label, p: sd.p, a: sd.a, won, edge: sd.p * dec(sd.a) - 1 };
             if (p.td) (tds[gk] = tds[gk] || []).push(item);
             else if (sd.side === "over" && sd.a >= -700 && sd.a <= -110 && p.healthy) (pieces[gk] = pieces[gk] || []).push(item);
             if (!p.td && r.under !== undefined && p.healthy) (straights[gk] = straights[gk] || []).push(item);
+          }
+        }
+      }
+      // DraftKings fallback, like picks.js BOOK2: player + stat pairs FanDuel doesn't price (kicking, most tackles, some sacks)
+      // are rated off DraftKings' line. Graded into the leg tables and graded-legs only (not slips/teams), so their calibration
+      // categories get replay history too.
+      if (!STUDY && !STUDY2) {
+        const E2 = Engine.make(odds, data, "draftkings", now, Object.assign({}, Engine.OPTS.nfl, { calib: CAL }));
+        const haveFD = new Set(E.P.map(p => p.ev + "|" + p.player + "|" + p.label));
+        for (const p of E2.P) {
+          if (p.td || MAIN7.has(p.label)) continue; // newer market types only, so the main markets' replay history stays FanDuel-only as before
+          if (haveFD.has(p.ev + "|" + p.player + "|" + p.label) || !E.G.find(x => x.id === p.ev)) continue;
+          const m = meta(p.ev), rows = byGid[m.gid]; if (!rows) continue;
+          for (const r of p.rungs) {
+            if (r.p === undefined || r.n < 6) continue;
+            const sides = [{ side: "over", a: r.a, p: r.p, p0: r.p0 }];
+            if (r.under !== undefined && !p.td) sides.push({ side: "under", a: r.under, p: 1 - r.p, p0: r.pu0 !== undefined ? r.pu0 : 1 - r.p0 });
+            for (const sd of sides) {
+              if (sd.a < -400 || sd.a > 250) { if (!(p.td || sd.side === "over")) continue; }
+              const leg = { kind: "p", player: p.player, label: p.label, td: p.td, line: r.line, side: sd.side, a: sd.a, p: sd.p };
+              const res = grade(leg, games[m.gid], rows, PLAYED[m.gid]); if (res !== "won" && res !== "lost") continue;
+              const won = res === "won", cat = Engine.category(leg);
+              add(R.legs.byCat, cat, won, sd.a, sd.p); add(R.legs.byMarket, cat.split("|")[0], won, sd.a, sd.p); add(R.legs.byP, pBucket(sd.p), won, sd.a, sd.p);
+              const F = R.legs.fallback = R.legs.fallback || {}; add(F, cat.split("|")[0], won, sd.a, sd.p);
+              graded.push([cat, +gp(sd).toFixed(3), won ? 1 : 0, first]);
+            }
           }
         }
       }
@@ -281,12 +325,13 @@ const imp = a => 1 / dec(a);
   // Re-score every past slip with the correlation adjustment, so the site's slip-type correction only fixes what's left
   for (const k in R.slips) { R.slips[k].expRaw = R.slips[k].exp; R.slips[k].exp = 0; }
   for (const x of slipLog) { if (x.ch == null) continue; const a = Engine.corrAdj(x.legs, ev => x.metas[ev], corr); R.slips[x.name].exp += Math.min(0.99, x.ch * a.f); }
+  if (SIGNS) { fs.mkdirSync("tools/out", { recursive: true }); fs.writeFileSync("tools/out/sign-rows-replay.json.gz", zlib.gzipSync(JSON.stringify(SROWS))); require("../tools/sign-retest.js").report(SROWS); return; }
   if (STUDY) { studyReport(ST); return; }
   if (STUDY2) { fs.writeFileSync("backtest/study-rows.json.gz", zlib.gzipSync(JSON.stringify(ROWS))); console.log("study rows:", ROWS.length, "-> backtest/study-rows.json.gz (not committed). Next: node backtest/study.js"); return; }
   fs.writeFileSync("backtest/corr.json", JSON.stringify(corr, null, 1));
   // round
   const r2 = o => { for (const k in o) for (const f of ["profit", "exp", "book"]) if (typeof o[k][f] === "number") o[k][f] = +o[k][f].toFixed(2); };
-  r2(R.legs.byCat); r2(R.legs.byP); r2(R.legs.byMarket); r2(R.slips); for (const k in R.slips) R.slips[k].expRaw = +R.slips[k].expRaw.toFixed(2);
+  r2(R.legs.byCat); r2(R.legs.byP); r2(R.legs.byMarket); if (R.legs.fallback) r2(R.legs.fallback); r2(R.slips); for (const k in R.slips) R.slips[k].expRaw = +R.slips[k].expRaw.toFixed(2);
   R.cards = Object.fromEntries(Object.entries(R.cards).map(([k, c]) => [k, { n: c[0], w: c[1], ours: +c[2].toFixed(1), book: +c[3].toFixed(1) }]));
   // team file: keep players with at least 4 graded main lines
   for (const t in teams) { const T = teams[t]; for (const p in T.players) { const tot = Object.values(T.players[p]).reduce((a, b) => a + b[0] + b[1], 0); if (tot < 4) { delete T.players[p]; delete T.pvs[p]; } }
