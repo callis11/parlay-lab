@@ -1,0 +1,32 @@
+name: College box scores (props replay, free)
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season to get ESPN box scores for (teams in backtest/raw/cfb-props-<season>)"
+        default: "2025"
+permissions:
+  contents: write
+concurrency:
+  group: cfb-box
+  cancel-in-progress: false
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          set -o pipefail
+          node backtest/cfb-box.js 2>&1 | tee backtest/raw/cfb-box-last-run.log
+        env:
+          BOX_SEASON: ${{ inputs.season }}
+      - if: always()
+        run: |
+          git config user.name "odds-bot"
+          git config user.email "odds-bot@users.noreply.github.com"
+          git add backtest/raw
+          git diff --cached --quiet || (git commit -m "College box scores for the props replay" && git pull --rebase origin main && git push)
