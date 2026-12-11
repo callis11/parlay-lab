@@ -30,7 +30,8 @@ function grade(l, g, rows, played) {
   }
   let r = (rows || []).find(x => norm(x.player_display_name) === norm(l.player));
   if (!r) { if (!played || !played.has(norm(l.player))) return "void"; r = {}; }
-  const v = l.td ? (+r.rushing_tds || 0) + (+r.receiving_tds || 0)
+  // Dec 11: anytime TD uses the engine's stat (return and fumble-recovery TDs count), same as picks.js since the Dec 11 review
+  const v = l.td ? Engine.NFL_STAT["Anytime TD"](r)
     : (Engine.NFL_STAT[l.label] ? Engine.NFL_STAT[l.label](r) : undefined);
   if (v === undefined || isNaN(v)) return "void";
   l.actual = v;

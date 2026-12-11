@@ -460,7 +460,8 @@
       return c;
     }
     // Search small combinations for the slip with the highest chance that still pays at least `target` (decimal odds).
-    function bestCombo(c, target, maxK, sameGame) {
+    // minK (optional, default 2): fewest picks a card may have. The site always uses 2; backtest/cost-test.js also tries 1.
+    function bestCombo(c, target, maxK, sameGame, minK) {
       // Candidates: the 25 likeliest legs plus the 25 that add the most payout per unit of risk
       var eff = function (x) { return -Math.log(x.p) / Math.log(dec(x.a)); };
       var byP = c.slice().sort(function (x, y) { return y.p - x.p; }).slice(0, 25);
@@ -470,7 +471,7 @@
       var best = null, bestP = 0;
       function ok(sel) { var who = {}, evs = {}; for (var i = 0; i < sel.length; i++) { if (who[sel[i].who] || (!sameGame && evs[sel[i].ev])) return false; who[sel[i].who] = 1; evs[sel[i].ev] = 1; } return true; }
       function rec(start, sel, p, d) {
-        if (sel.length >= 2 && d >= target) { if (p > bestP && ok(sel)) { bestP = p; best = sel.slice(); } return; }
+        if (sel.length >= (minK || 2) && d >= target) { if (p > bestP && ok(sel)) { bestP = p; best = sel.slice(); } return; }
         if (sel.length === maxK || p <= bestP) return;
         for (var i = start; i < pool.length; i++) { sel.push(pool[i]); rec(i + 1, sel, p * pool[i].p, d * dec(pool[i].a)); sel.pop(); }
       }
@@ -532,7 +533,7 @@
       return out;
     }
     return { G: G, P: P, gkey: gkey, gameLeg: gameLeg, propLeg: propLeg, underLeg: underLeg, rungName: rungName, liveOK: liveOK, liveSide: liveSide, liveInfo: liveInfo, gamePresets: gamePresets, playerPresets: playerPresets,
-      slateSlips: slateSlips, teamSlips: teamSlips, slates: slates, allParlays: allParlays, likelySlips: likelySlips };
+      slateSlips: slateSlips, teamSlips: teamSlips, slates: slates, allParlays: allParlays, likelySlips: likelySlips, likelyPool: likelyPool, bestCombo: bestCombo };
   }
 
   // ---------- same-game correlation ----------
