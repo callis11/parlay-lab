@@ -1,40 +1,40 @@
 {
- "builtAt": "2026-12-11T07:35:41.545Z",
+ "builtAt": "2026-12-11T13:19:03.975Z",
  "seasons": {
   "2021": {
    "weeks": 22,
    "games": 285,
    "propGames": 0,
    "legs": 1642,
-   "slips": 488
+   "slips": 608
   },
   "2022": {
    "weeks": 22,
    "games": 284,
    "propGames": 0,
    "legs": 3294,
-   "slips": 450
+   "slips": 571
   },
   "2023": {
    "weeks": 22,
    "games": 285,
    "propGames": 285,
    "legs": 42738,
-   "slips": 1455
+   "slips": 1669
   },
   "2024": {
    "weeks": 22,
    "games": 285,
    "propGames": 285,
    "legs": 107074,
-   "slips": 1569
+   "slips": 1785
   },
   "2025": {
    "weeks": 22,
    "games": 285,
    "propGames": 285,
    "legs": 200643,
-   "slips": 1628
+   "slips": 1852
   }
  },
  "legs": {
@@ -99,238 +99,238 @@
     "n": 678,
     "w": 299,
     "profit": -755.34,
-    "exp": 301.57,
+    "exp": 306.74,
     "book": 336.78
    },
    "Anytime TD|dog": {
     "n": 16330,
-    "w": 2422,
-    "profit": -31897.5,
-    "exp": 2365.48,
+    "w": 2457,
+    "profit": -27117.5,
+    "exp": 2361.87,
     "book": 2761.92
    },
    "Passing TDs|dog": {
     "n": 559,
     "w": 218,
     "profit": -136.1,
-    "exp": 200.74,
+    "exp": 202.67,
     "book": 221.96
    },
    "Passing TDs under|fav": {
     "n": 772,
     "w": 445,
     "profit": -571.87,
-    "exp": 458.62,
+    "exp": 458.19,
     "book": 481.56
    },
    "Passing TDs|fav": {
     "n": 468,
     "w": 270,
     "profit": -292.28,
-    "exp": 255.46,
+    "exp": 260.04,
     "book": 286.77
    },
    "Passing TDs under|even": {
     "n": 314,
     "w": 154,
     "profit": -72.13,
-    "exp": 156.17,
+    "exp": 154.05,
     "book": 158.2
    },
    "Passing yards|even": {
     "n": 2087,
     "w": 1030,
     "profit": -962.09,
-    "exp": 1036.69,
+    "exp": 1037.17,
     "book": 1078.64
    },
    "Passing yards under|even": {
     "n": 1449,
     "w": 719,
     "profit": -808.27,
-    "exp": 718.89,
+    "exp": 718.52,
     "book": 761.53
    },
    "Receiving yards|even": {
     "n": 11350,
     "w": 5373,
     "profit": -9370.25,
-    "exp": 5195.44,
+    "exp": 5213.68,
     "book": 5857.09
    },
    "Receiving yards under|even": {
     "n": 8108,
     "w": 4215,
     "profit": -865.29,
-    "exp": 4328.02,
+    "exp": 4317.54,
     "book": 4260.33
    },
    "Receptions|fav": {
     "n": 5115,
     "w": 2846,
     "profit": -5605.55,
-    "exp": 2809.45,
+    "exp": 2836.97,
     "book": 3195.55
    },
    "Receptions under|even": {
     "n": 2674,
     "w": 1338,
     "profit": 46.86,
-    "exp": 1371.58,
+    "exp": 1355.75,
     "book": 1336.86
    },
    "Receptions|even": {
     "n": 3237,
     "w": 1404,
     "profit": -4091.89,
-    "exp": 1291.02,
+    "exp": 1337.22,
     "book": 1606.41
    },
    "Receptions under|fav": {
     "n": 3668,
     "w": 2163,
     "profit": -389.4,
-    "exp": 2303.77,
+    "exp": 2258.55,
     "book": 2186.06
    },
    "Rushing yards|even": {
     "n": 4874,
     "w": 2298,
     "profit": -4202.91,
-    "exp": 2245.4,
+    "exp": 2273.78,
     "book": 2515.8
    },
    "Rushing yards under|even": {
     "n": 3604,
     "w": 1883,
     "profit": -194.25,
-    "exp": 1915.41,
+    "exp": 1893.7,
     "book": 1893.2
    },
    "Receptions|dog": {
     "n": 18265,
     "w": 3392,
     "profit": -48314.6,
-    "exp": 3325.65,
+    "exp": 3416.12,
     "book": 4372.16
    },
    "Passing TDs|even": {
     "n": 394,
     "w": 188,
     "profit": -170.16,
-    "exp": 185.4,
+    "exp": 184.39,
     "book": 196.44
    },
    "Receiving yards under|fav": {
     "n": 77,
     "w": 38,
     "profit": -86.98,
-    "exp": 42.65,
+    "exp": 42.5,
     "book": 42.91
    },
    "Receptions under|dog": {
     "n": 954,
     "w": 396,
     "profit": -435.4,
-    "exp": 432.4,
+    "exp": 423.75,
     "book": 414.74
    },
    "Anytime TD|fav": {
     "n": 558,
-    "w": 311,
-    "profit": -386.77,
-    "exp": 310.83,
+    "w": 312,
+    "profit": -369.08,
+    "exp": 313.11,
     "book": 333.47
    },
    "Passing TDs under|dog": {
     "n": 277,
     "w": 97,
     "profit": -361.8,
-    "exp": 115.77,
+    "exp": 112.79,
     "book": 112.93
    },
    "Rushing yards under|fav": {
     "n": 97,
     "w": 64,
     "profit": 136.92,
-    "exp": 56.11,
+    "exp": 55.48,
     "book": 56.04
    },
    "Passing TDs under|big fav": {
     "n": 80,
     "w": 58,
     "profit": -3.63,
-    "exp": 56.59,
+    "exp": 56.37,
     "book": 58.34
    },
    "Receiving yards|fav": {
     "n": 6939,
     "w": 3949,
     "profit": -6332.88,
-    "exp": 3839.8,
+    "exp": 3849.01,
     "book": 4343.05
    },
    "Passing TDs|big fav": {
     "n": 23,
     "w": 14,
     "profit": -36.47,
-    "exp": 14.89,
+    "exp": 15.17,
     "book": 16.69
    },
    "Passing yards|dog": {
     "n": 5639,
     "w": 1138,
     "profit": -6287.3,
-    "exp": 1142.2,
+    "exp": 1130.49,
     "book": 1216.03
    },
    "Receiving yards|big fav": {
     "n": 9380,
     "w": 7319,
     "profit": -5766.79,
-    "exp": 7106.5,
+    "exp": 7100.34,
     "book": 7791.9
    },
    "Receiving yards|dog": {
     "n": 35903,
     "w": 6458,
     "profit": -63620.8,
-    "exp": 6253.32,
+    "exp": 6258.43,
     "book": 7495.77
    },
    "Passing yards|big fav": {
     "n": 2733,
     "w": 2144,
     "profit": -1863.29,
-    "exp": 2132.32,
+    "exp": 2130.86,
     "book": 2294.98
    },
    "Passing yards|fav": {
     "n": 1366,
     "w": 799,
     "profit": -974.6,
-    "exp": 805.72,
+    "exp": 804.6,
     "book": 859.27
    },
    "Rushing yards|fav": {
     "n": 2647,
     "w": 1505,
     "profit": -2472.51,
-    "exp": 1481.46,
+    "exp": 1499.77,
     "book": 1658.26
    },
    "Rush + rec yards|even": {
     "n": 1612,
     "w": 792,
     "profit": -1260.43,
-    "exp": 784.78,
+    "exp": 792.14,
     "book": 859.24
    },
    "Rush + rec yards under|even": {
     "n": 1614,
     "w": 820,
     "profit": -753.51,
-    "exp": 828.18,
+    "exp": 820.81,
     "book": 860.18
    },
    "Rush + rec yards|fav": {
@@ -344,371 +344,371 @@
     "n": 7927,
     "w": 6179,
     "profit": -5709.27,
-    "exp": 5957.46,
+    "exp": 6033.65,
     "book": 6655.61
    },
    "Rushing yards|dog": {
     "n": 13634,
     "w": 2345,
     "profit": -29284.5,
-    "exp": 2321.74,
+    "exp": 2344.97,
     "book": 2783.54
    },
    "Rushing yards|big fav": {
     "n": 3998,
     "w": 3107,
     "profit": -2792.09,
-    "exp": 3058.78,
+    "exp": 3091.59,
     "book": 3339.94
    },
    "Anytime TD|big fav": {
     "n": 29,
     "w": 21,
     "profit": -7.98,
-    "exp": 21.18,
+    "exp": 20.81,
     "book": 21.53
    },
    "Receptions under|big fav": {
     "n": 9,
     "w": 8,
     "profit": 20.53,
-    "exp": 6.56,
+    "exp": 6.5,
     "book": 6.51
    },
    "Pass attempts|even": {
     "n": 280,
     "w": 131,
     "profit": -269.64,
-    "exp": 123.45,
+    "exp": 128.51,
     "book": 144.73
    },
    "Pass attempts under|fav": {
     "n": 169,
     "w": 89,
     "profit": -103.77,
-    "exp": 96.1,
+    "exp": 92.98,
     "book": 94.45
    },
    "Completions|even": {
     "n": 263,
     "w": 118,
     "profit": -326.51,
-    "exp": 111.66,
+    "exp": 119.53,
     "book": 134.67
    },
    "Completions under|fav": {
     "n": 167,
     "w": 98,
     "profit": 81.15,
-    "exp": 98.15,
+    "exp": 92.99,
     "book": 93.53
    },
    "Completions under|even": {
     "n": 243,
     "w": 124,
     "profit": -13.53,
-    "exp": 124.42,
+    "exp": 121.5,
     "book": 124.64
    },
    "Interceptions thrown|dog": {
     "n": 60,
     "w": 27,
     "profit": 43.9,
-    "exp": 24.41,
+    "exp": 23.67,
     "book": 25.39
    },
    "Interceptions thrown under|fav": {
     "n": 215,
     "w": 124,
     "profit": -47.61,
-    "exp": 114.61,
+    "exp": 118.4,
     "book": 127.38
    },
    "Interceptions thrown|fav": {
     "n": 146,
     "w": 76,
     "profit": -164.34,
-    "exp": 81.81,
+    "exp": 79.83,
     "book": 85.57
    },
    "Interceptions thrown under|dog": {
     "n": 39,
     "w": 18,
     "profit": 22,
-    "exp": 15.57,
+    "exp": 16.19,
     "book": 16.93
    },
    "Rush attempts|fav": {
     "n": 267,
     "w": 141,
     "profit": -198.43,
-    "exp": 127.45,
+    "exp": 133.7,
     "book": 152.86
    },
    "Rush attempts under|even": {
     "n": 358,
     "w": 186,
     "profit": 79.47,
-    "exp": 194.61,
+    "exp": 185.13,
     "book": 182.13
    },
    "Rush attempts|even": {
     "n": 409,
     "w": 176,
     "profit": -614.43,
-    "exp": 161.88,
+    "exp": 174.92,
     "book": 207.6
    },
    "Rush attempts|dog": {
     "n": 7,
     "w": 3,
     "profit": -3.6,
-    "exp": 2.73,
+    "exp": 2.8,
     "book": 3.11
    },
    "Rush attempts under|fav": {
     "n": 311,
     "w": 172,
     "profit": -101.32,
-    "exp": 189.85,
+    "exp": 180.32,
     "book": 177.72
    },
    "Sacks|even": {
     "n": 208,
     "w": 75,
     "profit": -568.76,
-    "exp": 97.24,
+    "exp": 97.22,
     "book": 103.24
    },
    "Sacks|dog": {
     "n": 1237,
     "w": 278,
     "profit": -3658,
-    "exp": 284.73,
+    "exp": 315.91,
     "book": 394.93
    },
    "Completions|fav": {
     "n": 147,
     "w": 71,
     "profit": -205.75,
-    "exp": 76.21,
+    "exp": 76.38,
     "book": 82.32
    },
    "Interceptions thrown|even": {
     "n": 206,
     "w": 88,
     "profit": -309.71,
-    "exp": 102.44,
+    "exp": 98.57,
     "book": 103.39
    },
    "Sacks|fav": {
     "n": 121,
     "w": 56,
     "profit": -301.22,
-    "exp": 72.27,
+    "exp": 70.67,
     "book": 74.01
    },
    "Pass attempts under|even": {
     "n": 243,
     "w": 141,
     "profit": 290,
-    "exp": 130.39,
+    "exp": 125.02,
     "book": 126.08
    },
    "Interceptions thrown under|even": {
     "n": 158,
     "w": 79,
     "profit": -24.91,
-    "exp": 73.16,
+    "exp": 75.34,
     "book": 80.17
    },
    "Pass attempts|fav": {
     "n": 131,
     "w": 51,
     "profit": -398.88,
-    "exp": 61.69,
+    "exp": 65.11,
     "book": 73.13
    },
    "Field goals|fav": {
     "n": 189,
     "w": 105,
     "profit": -120.95,
-    "exp": 102.48,
+    "exp": 104.5,
     "book": 112.51
    },
    "Field goals under|dog": {
     "n": 63,
     "w": 27,
     "profit": 1.6,
-    "exp": 26.66,
+    "exp": 25.86,
     "book": 26.94
    },
    "Field goals|even": {
     "n": 172,
     "w": 86,
     "profit": -35.7,
-    "exp": 88.4,
+    "exp": 83.39,
     "book": 87.26
    },
    "Field goals under|even": {
     "n": 196,
     "w": 87,
     "profit": -209.37,
-    "exp": 92.77,
+    "exp": 93.02,
     "book": 97.97
    },
    "Kicking points|fav": {
     "n": 145,
     "w": 92,
     "profit": 181.55,
-    "exp": 85.03,
+    "exp": 79.85,
     "book": 81.75
    },
    "Kicking points under|even": {
     "n": 251,
     "w": 110,
     "profit": -368.67,
-    "exp": 115.51,
+    "exp": 119.43,
     "book": 128.13
    },
    "Kicking points|even": {
     "n": 233,
     "w": 106,
     "profit": -269.74,
-    "exp": 104.33,
+    "exp": 108.94,
     "book": 119.87
    },
    "Sacks under|big fav": {
     "n": 12,
     "w": 8,
     "profit": -15.25,
-    "exp": 9.58,
+    "exp": 9.31,
     "book": 9.13
    },
    "Solo tackles|fav": {
     "n": 652,
     "w": 303,
     "profit": -1405.17,
-    "exp": 334.14,
+    "exp": 341.52,
     "book": 385.8
    },
    "Solo tackles under|dog": {
     "n": 201,
     "w": 95,
     "profit": 145.3,
-    "exp": 91.25,
+    "exp": 88.95,
     "book": 88.45
    },
    "Solo tackles under|even": {
     "n": 627,
     "w": 355,
     "profit": 858.01,
-    "exp": 324.12,
+    "exp": 316.52,
     "book": 313.23
    },
    "Solo tackles|dog": {
     "n": 197,
     "w": 64,
     "profit": -519.9,
-    "exp": 76,
+    "exp": 77.2,
     "book": 86.43
    },
    "Solo tackles under|fav": {
     "n": 655,
     "w": 446,
     "profit": 1022.98,
-    "exp": 389.5,
+    "exp": 382.19,
     "book": 386.39
    },
    "Solo tackles|even": {
     "n": 634,
     "w": 220,
     "profit": -1962.51,
-    "exp": 268,
+    "exp": 276.62,
     "book": 317.72
    },
    "Tackles + assists|even": {
     "n": 766,
     "w": 333,
     "profit": -1004.63,
-    "exp": 340.72,
+    "exp": 345.27,
     "book": 383.01
    },
    "Tackles + assists under|fav": {
     "n": 638,
     "w": 374,
     "profit": 64.35,
-    "exp": 365.01,
+    "exp": 359.64,
     "book": 370.02
    },
    "Tackles + assists under|even": {
     "n": 758,
     "w": 403,
     "profit": 501.62,
-    "exp": 381.19,
+    "exp": 374.83,
     "book": 378.93
    },
    "Tackles + assists|fav": {
     "n": 649,
     "w": 315,
     "profit": -1077.32,
-    "exp": 331.33,
+    "exp": 337.56,
     "book": 377.43
    },
    "Tackles + assists under|dog": {
     "n": 87,
     "w": 35,
     "profit": -81.5,
-    "exp": 40.12,
+    "exp": 38.93,
     "book": 38.69
    },
    "Kicking points under|fav": {
     "n": 128,
     "w": 71,
     "profit": -13.43,
-    "exp": 73.74,
+    "exp": 70.36,
     "book": 71.74
    },
    "Tackles + assists|dog": {
     "n": 68,
     "w": 23,
     "profit": -160.4,
-    "exp": 24.63,
+    "exp": 26.77,
     "book": 30.16
    },
    "Field goals under|fav": {
     "n": 127,
     "w": 68,
     "profit": -100.39,
-    "exp": 65.45,
+    "exp": 69.41,
     "book": 73.82
    },
    "Field goals|dog": {
     "n": 25,
     "w": 13,
     "profit": 52.2,
-    "exp": 10.25,
+    "exp": 9.82,
     "book": 10.74
    },
    "Sacks under|fav": {
     "n": 25,
     "w": 16,
     "profit": -8.61,
-    "exp": 17.44,
+    "exp": 16.74,
     "book": 16.35
    },
    "Rush attempts under|dog": {
     "n": 14,
     "w": 5,
     "profit": -26.8,
-    "exp": 6.47,
+    "exp": 6.13,
     "book": 6.2
    },
    "Sacks under|even": {
     "n": 3,
     "w": 1,
     "profit": -10.91,
-    "exp": 1.41,
+    "exp": 1.42,
     "book": 1.51
    },
    "Sacks|big fav": {
@@ -729,7 +729,7 @@
     "n": 1,
     "w": 1,
     "profit": 12.8,
-    "exp": 0.39,
+    "exp": 0.4,
     "book": 0.44
    },
    "Rushing yards under|big fav": {
@@ -743,94 +743,94 @@
     "n": 1,
     "w": 0,
     "profit": -10,
-    "exp": 0.37,
+    "exp": 0.38,
     "book": 0.45
    },
    "Completions|dog": {
     "n": 2,
     "w": 0,
     "profit": -20,
-    "exp": 0.73,
+    "exp": 0.77,
     "book": 0.89
    },
    "Kicking points|dog": {
     "n": 1,
     "w": 0,
     "profit": -10,
-    "exp": 0.39,
+    "exp": 0.41,
     "book": 0.45
    }
   },
   "byP": {
    "0": {
-    "n": 28197,
-    "w": 1679,
-    "profit": -90334,
-    "exp": 1821.94,
-    "book": 2444.3
+    "n": 27879,
+    "w": 1671,
+    "profit": -85288,
+    "exp": 1801.63,
+    "book": 2401.38
    },
    "1": {
-    "n": 29394,
-    "w": 4235,
-    "profit": -57251.3,
-    "exp": 4286.88,
-    "book": 5246.2
+    "n": 29238,
+    "w": 4184,
+    "profit": -56343.6,
+    "exp": 4262.98,
+    "book": 5165.18
    },
    "2": {
-    "n": 20739,
-    "w": 5408,
-    "profit": -24705.7,
-    "exp": 5141.9,
-    "book": 6172.64
+    "n": 20642,
+    "w": 5323,
+    "profit": -24841.9,
+    "exp": 5118.4,
+    "book": 6075.87
    },
    "3": {
-    "n": 16299,
-    "w": 6059,
-    "profit": -15236.08,
-    "exp": 5682.43,
-    "book": 6703.7
+    "n": 15754,
+    "w": 5771,
+    "profit": -14488.86,
+    "exp": 5472,
+    "book": 6369.62
    },
    "4": {
-    "n": 35230,
-    "w": 16367,
-    "profit": -32348.11,
-    "exp": 16276.63,
-    "book": 18050.76
+    "n": 36120,
+    "w": 16705,
+    "profit": -33340.17,
+    "exp": 16725.59,
+    "book": 18430.4
    },
    "5": {
-    "n": 37838,
-    "w": 20375,
-    "profit": -12294.5,
-    "exp": 20315.13,
-    "book": 21127.17
+    "n": 38689,
+    "w": 20854,
+    "profit": -12431.51,
+    "exp": 20736.69,
+    "book": 21609.08
    },
    "6": {
-    "n": 13839,
-    "w": 8934,
-    "profit": -8270.13,
-    "exp": 8957.1,
-    "book": 9529.29
+    "n": 12820,
+    "w": 8294,
+    "profit": -8426.44,
+    "exp": 8307.91,
+    "book": 8894.38
    },
    "7": {
-    "n": 11172,
-    "w": 8574,
-    "profit": -7386.08,
-    "exp": 8375.53,
-    "book": 9183.15
+    "n": 11043,
+    "w": 8427,
+    "profit": -7426.07,
+    "exp": 8279.83,
+    "book": 9032.62
    },
    "8": {
-    "n": 7735,
-    "w": 6643,
-    "profit": -4295.35,
-    "exp": 6474.52,
-    "book": 7032.95
+    "n": 8373,
+    "w": 7183,
+    "profit": -4783.49,
+    "exp": 7017.98,
+    "book": 7617.92
    },
    "9": {
-    "n": 200,
-    "w": 179,
-    "profit": -83.93,
-    "exp": 183.91,
-    "book": 186.83
+    "n": 85,
+    "w": 77,
+    "profit": -37.44,
+    "exp": 77.65,
+    "book": 80.56
    }
   },
   "byMarket": {
@@ -857,219 +857,219 @@
    },
    "Anytime TD": {
     "n": 17595,
-    "w": 3053,
-    "profit": -33047.59,
-    "exp": 2999.07,
+    "w": 3089,
+    "profit": -28249.9,
+    "exp": 3002.53,
     "book": 3453.7
    },
    "Passing TDs": {
     "n": 1444,
     "w": 690,
     "profit": -635.01,
-    "exp": 656.49,
+    "exp": 662.26,
     "book": 721.86
    },
    "Passing TDs under": {
     "n": 1443,
     "w": 754,
     "profit": -1009.42,
-    "exp": 787.15,
+    "exp": 781.4,
     "book": 811.02
    },
    "Passing yards": {
     "n": 11825,
     "w": 5111,
     "profit": -10087.28,
-    "exp": 5116.93,
+    "exp": 5103.13,
     "book": 5448.91
    },
    "Passing yards under": {
     "n": 1449,
     "w": 719,
     "profit": -808.27,
-    "exp": 718.89,
+    "exp": 718.52,
     "book": 761.53
    },
    "Receiving yards": {
     "n": 63572,
     "w": 23099,
     "profit": -85090.71,
-    "exp": 22395.06,
+    "exp": 22421.46,
     "book": 25487.81
    },
    "Receiving yards under": {
     "n": 8185,
     "w": 4253,
     "profit": -952.26,
-    "exp": 4370.68,
+    "exp": 4360.04,
     "book": 4303.23
    },
    "Receptions": {
     "n": 34544,
     "w": 13821,
     "profit": -63721.32,
-    "exp": 13383.58,
+    "exp": 13623.96,
     "book": 15829.73
    },
    "Receptions under": {
     "n": 7305,
     "w": 3905,
     "profit": -757.41,
-    "exp": 4114.32,
+    "exp": 4044.56,
     "book": 3944.18
    },
    "Rushing yards": {
     "n": 25153,
     "w": 9255,
     "profit": -38752,
-    "exp": 9107.37,
+    "exp": 9210.12,
     "book": 10297.55
    },
    "Rushing yards under": {
     "n": 3704,
     "w": 1949,
     "profit": -60.67,
-    "exp": 1973.76,
+    "exp": 1951.41,
     "book": 1951.52
    },
    "Rush + rec yards": {
     "n": 1614,
     "w": 794,
     "profit": -1244.03,
-    "exp": 785.82,
+    "exp": 793.19,
     "book": 860.34
    },
    "Rush + rec yards under": {
     "n": 1614,
     "w": 820,
     "profit": -753.51,
-    "exp": 828.18,
+    "exp": 820.81,
     "book": 860.18
    },
    "Pass attempts": {
     "n": 412,
     "w": 182,
     "profit": -678.51,
-    "exp": 185.51,
+    "exp": 194,
     "book": 218.31
    },
    "Pass attempts under": {
     "n": 412,
     "w": 230,
     "profit": 186.23,
-    "exp": 226.49,
+    "exp": 218,
     "book": 220.53
    },
    "Completions": {
     "n": 412,
     "w": 189,
     "profit": -552.26,
-    "exp": 188.61,
+    "exp": 196.68,
     "book": 217.88
    },
    "Completions under": {
     "n": 412,
     "w": 223,
     "profit": 70.61,
-    "exp": 223.39,
+    "exp": 215.32,
     "book": 219.05
    },
    "Interceptions thrown": {
     "n": 412,
     "w": 191,
     "profit": -430.15,
-    "exp": 208.66,
+    "exp": 202.07,
     "book": 214.35
    },
    "Interceptions thrown under": {
     "n": 412,
     "w": 221,
     "profit": -50.52,
-    "exp": 203.34,
+    "exp": 209.93,
     "book": 224.47
    },
    "Rush attempts": {
     "n": 683,
     "w": 320,
     "profit": -816.46,
-    "exp": 292.06,
+    "exp": 311.42,
     "book": 363.57
    },
    "Rush attempts under": {
     "n": 683,
     "w": 363,
     "profit": -48.65,
-    "exp": 390.94,
+    "exp": 371.58,
     "book": 366.05
    },
    "Sacks": {
     "n": 1571,
     "w": 412,
     "profit": -4538.8,
-    "exp": 457.86,
+    "exp": 487.42,
     "book": 575.99
    },
    "Field goals": {
     "n": 386,
     "w": 204,
     "profit": -104.45,
-    "exp": 201.13,
+    "exp": 197.71,
     "book": 210.51
    },
    "Field goals under": {
     "n": 386,
     "w": 182,
     "profit": -308.16,
-    "exp": 184.87,
+    "exp": 188.29,
     "book": 198.72
    },
    "Kicking points": {
     "n": 379,
     "w": 198,
     "profit": -98.19,
-    "exp": 189.75,
+    "exp": 189.2,
     "book": 202.07
    },
    "Kicking points under": {
     "n": 379,
     "w": 181,
     "profit": -382.1,
-    "exp": 189.25,
+    "exp": 189.8,
     "book": 199.87
    },
    "Sacks under": {
     "n": 41,
     "w": 26,
     "profit": -21.97,
-    "exp": 28.82,
+    "exp": 27.88,
     "book": 27.43
    },
    "Solo tackles": {
     "n": 1483,
     "w": 587,
     "profit": -3887.58,
-    "exp": 678.13,
+    "exp": 695.34,
     "book": 789.95
    },
    "Solo tackles under": {
     "n": 1483,
     "w": 896,
     "profit": 2026.28,
-    "exp": 804.87,
+    "exp": 787.66,
     "book": 788.07
    },
    "Tackles + assists": {
     "n": 1483,
     "w": 671,
     "profit": -2242.35,
-    "exp": 696.67,
+    "exp": 709.6,
     "book": 790.6
    },
    "Tackles + assists under": {
     "n": 1483,
     "w": 812,
     "profit": 484.47,
-    "exp": 786.33,
+    "exp": 773.4,
     "book": 787.63
    }
   },
@@ -1078,200 +1078,216 @@
     "n": 386,
     "w": 204,
     "profit": -104.45,
-    "exp": 201.13,
+    "exp": 197.71,
     "book": 210.51
    },
    "Field goals under": {
     "n": 386,
     "w": 182,
     "profit": -308.16,
-    "exp": 184.87,
+    "exp": 188.29,
     "book": 198.72
    },
    "Kicking points": {
     "n": 379,
     "w": 198,
     "profit": -98.19,
-    "exp": 189.75,
+    "exp": 189.2,
     "book": 202.07
    },
    "Kicking points under": {
     "n": 379,
     "w": 181,
     "profit": -382.1,
-    "exp": 189.25,
+    "exp": 189.8,
     "book": 199.87
    },
    "Sacks": {
     "n": 53,
     "w": 20,
     "profit": 182.83,
-    "exp": 13.56,
+    "exp": 14.68,
     "book": 17.8
    },
    "Sacks under": {
     "n": 41,
     "w": 26,
     "profit": -21.97,
-    "exp": 28.82,
+    "exp": 27.88,
     "book": 27.43
    },
    "Solo tackles": {
     "n": 1483,
     "w": 587,
     "profit": -3887.58,
-    "exp": 678.13,
+    "exp": 695.34,
     "book": 789.95
    },
    "Solo tackles under": {
     "n": 1483,
     "w": 896,
     "profit": 2026.28,
-    "exp": 804.87,
+    "exp": 787.66,
     "book": 788.07
    },
    "Tackles + assists": {
     "n": 1483,
     "w": 671,
     "profit": -2242.35,
-    "exp": 696.67,
+    "exp": 709.6,
     "book": 790.6
    },
    "Tackles + assists under": {
     "n": 1483,
     "w": 812,
     "profit": 484.47,
-    "exp": 786.33,
+    "exp": 773.4,
     "book": 787.63
    },
    "Rush attempts": {
     "n": 78,
     "w": 33,
     "profit": -153.72,
-    "exp": 33.51,
+    "exp": 35.78,
     "book": 41.33
    },
    "Rush attempts under": {
     "n": 78,
     "w": 45,
     "profit": 71.8,
-    "exp": 44.49,
+    "exp": 42.22,
     "book": 41.38
    },
    "Interceptions thrown": {
     "n": 3,
     "w": 2,
     "profit": 10.82,
-    "exp": 1.47,
+    "exp": 1.44,
     "book": 1.59
    },
    "Interceptions thrown under": {
     "n": 3,
     "w": 1,
     "profit": -8.2,
-    "exp": 1.53,
+    "exp": 1.56,
     "book": 1.59
    },
    "Pass attempts": {
     "n": 2,
     "w": 1,
     "profit": -1.15,
-    "exp": 0.88,
+    "exp": 0.92,
     "book": 1.04
    },
    "Pass attempts under": {
     "n": 2,
     "w": 1,
     "profit": -1.94,
-    "exp": 1.12,
+    "exp": 1.08,
     "book": 1.08
    },
    "Completions": {
     "n": 3,
     "w": 1,
     "profit": -10.83,
-    "exp": 1.3,
+    "exp": 1.39,
     "book": 1.57
    },
    "Completions under": {
     "n": 3,
     "w": 2,
     "profit": 7.17,
-    "exp": 1.7,
+    "exp": 1.61,
     "book": 1.62
    }
   }
  },
  "slips": {
   "Safest Shot at +50": {
-   "n": 487,
-   "w": 241,
-   "profit": -821.13,
-   "exp": 255.47,
-   "legs": 974,
-   "expRaw": 254.63
+   "n": 486,
+   "w": 243,
+   "profit": -780.82,
+   "exp": 255,
+   "legs": 972,
+   "expRaw": 254.1
+  },
+  "One-Pick Shot at +50": {
+   "n": 542,
+   "w": 337,
+   "profit": -119.29,
+   "exp": 328.27,
+   "legs": 542,
+   "expRaw": 328.27
   },
   "Closest to a Lock": {
-   "n": 379,
-   "w": 284,
-   "profit": -156.99,
-   "exp": 281.6,
-   "legs": 379,
-   "expRaw": 281.6
+   "n": 380,
+   "w": 280,
+   "profit": -223.23,
+   "exp": 282.2,
+   "legs": 380,
+   "expRaw": 282.2
   },
   "Best 2-Leg": {
-   "n": 408,
-   "w": 207,
-   "profit": -162.85,
-   "exp": 192.12,
-   "legs": 816,
-   "expRaw": 191.14
+   "n": 415,
+   "w": 211,
+   "profit": -174.19,
+   "exp": 195.58,
+   "legs": 830,
+   "expRaw": 194.69
   },
   "Best 3-Leg": {
-   "n": 474,
+   "n": 475,
    "w": 159,
-   "profit": -477.99,
-   "exp": 146.34,
-   "legs": 1422,
-   "expRaw": 144.22
+   "profit": -509.44,
+   "exp": 146.66,
+   "legs": 1425,
+   "expRaw": 144.57
   },
   "Best Shot at +100": {
-   "n": 417,
-   "w": 183,
-   "profit": -387.29,
-   "exp": 186.98,
-   "legs": 852,
-   "expRaw": 185.95
+   "n": 428,
+   "w": 192,
+   "profit": -353.6,
+   "exp": 190.68,
+   "legs": 900,
+   "expRaw": 189.44
+  },
+  "One-Pick Shot at +100": {
+   "n": 331,
+   "w": 164,
+   "profit": 51.2,
+   "exp": 154.53,
+   "legs": 331,
+   "expRaw": 154.53
   },
   "Best Shot at +300": {
-   "n": 475,
-   "w": 123,
-   "profit": 231.91,
-   "exp": 113.69,
-   "legs": 1071,
-   "expRaw": 111.78
+   "n": 477,
+   "w": 118,
+   "profit": 14.15,
+   "exp": 113.62,
+   "legs": 1048,
+   "expRaw": 111.06
   },
   "Best Shot at +600": {
-   "n": 270,
-   "w": 41,
-   "profit": 99.07,
-   "exp": 37.4,
-   "legs": 869,
-   "expRaw": 37.4
+   "n": 271,
+   "w": 43,
+   "profit": 226.8,
+   "exp": 36.47,
+   "legs": 850,
+   "expRaw": 36.47
   },
   "Best 10-Leg of the Week": {
    "n": 99,
-   "w": 1,
-   "profit": -777.85,
+   "w": 2,
+   "profit": -575.34,
    "exp": 1.86,
    "legs": 990,
-   "expRaw": 1.84
+   "expRaw": 1.83
   },
   "Best 15-Leg of the Week": {
    "n": 85,
    "w": 0,
    "profit": -850,
-   "exp": 0.2,
+   "exp": 0.21,
    "legs": 1275,
    "expRaw": 0.2
   },
@@ -1279,185 +1295,185 @@
    "n": 39,
    "w": 20,
    "profit": 154.83,
-   "exp": 12.48,
+   "exp": 12.38,
    "legs": 117,
-   "expRaw": 12.48
+   "expRaw": 12.38
   },
   "Lions Cover + Total": {
    "n": 39,
    "w": 13,
    "profit": 65.67,
-   "exp": 9.77,
+   "exp": 9.76,
    "legs": 78,
-   "expRaw": 9.71
+   "expRaw": 9.7
   },
   "Lions Long Shot": {
-   "n": 66,
-   "w": 8,
-   "profit": 416.21,
-   "exp": 4.07,
-   "legs": 264,
-   "expRaw": 3.8
+   "n": 72,
+   "w": 10,
+   "profit": 722.55,
+   "exp": 4.43,
+   "legs": 288,
+   "expRaw": 4
   },
   "The Safe 3": {
    "n": 93,
    "w": 49,
    "profit": -24.23,
-   "exp": 46.36,
+   "exp": 45.81,
    "legs": 279,
-   "expRaw": 46.36
+   "expRaw": 45.81
   },
   "Spread Trio": {
    "n": 90,
    "w": 14,
    "profit": 1.9,
-   "exp": 11.19,
+   "exp": 11.13,
    "legs": 270,
-   "expRaw": 11.19
+   "expRaw": 11.13
   },
   "Unders Special": {
    "n": 96,
    "w": 17,
    "profit": 219.67,
-   "exp": 12.08,
+   "exp": 12.13,
    "legs": 288,
-   "expRaw": 12.08
+   "expRaw": 12.13
   },
   "Longshot 4-Leg": {
    "n": 85,
    "w": 11,
    "profit": 10.14,
-   "exp": 10.54,
+   "exp": 10.36,
    "legs": 340,
-   "expRaw": 10.54
+   "expRaw": 10.36
   },
   "Favorites Trio": {
-   "n": 75,
+   "n": 76,
    "w": 28,
-   "profit": -55.69,
+   "profit": -65.69,
    "exp": 27.95,
-   "legs": 225,
+   "legs": 228,
    "expRaw": 27.95
   },
   "Safe 4": {
    "n": 137,
-   "w": 43,
-   "profit": -213.56,
-   "exp": 40.34,
+   "w": 46,
+   "profit": -137.06,
+   "exp": 40.53,
    "legs": 548,
-   "expRaw": 40.34
+   "expRaw": 40.53
   },
   "Favorites + Floors 5": {
    "n": 115,
-   "w": 32,
-   "profit": -176.35,
-   "exp": 28.24,
+   "w": 34,
+   "profit": -114.71,
+   "exp": 28.06,
    "legs": 575,
-   "expRaw": 28.24
+   "expRaw": 28.06
   },
   "Value 3": {
-   "n": 124,
-   "w": 27,
-   "profit": 744.67,
-   "exp": 16.57,
-   "legs": 372,
-   "expRaw": 16.57
+   "n": 123,
+   "w": 25,
+   "profit": 599.76,
+   "exp": 16.35,
+   "legs": 369,
+   "expRaw": 16.35
   },
   "TDs + Spreads": {
    "n": 138,
    "w": 14,
    "profit": -281.59,
-   "exp": 13.14,
+   "exp": 12.87,
    "legs": 552,
-   "expRaw": 13.14
+   "expRaw": 12.87
   },
   "Longshot 5": {
-   "n": 114,
+   "n": 115,
    "w": 2,
-   "profit": -356.33,
-   "exp": 3.12,
-   "legs": 570,
-   "expRaw": 3.12
+   "profit": -420.3,
+   "exp": 2.95,
+   "legs": 575,
+   "expRaw": 2.95
   },
   "Favorite Control": {
    "n": 255,
-   "w": 69,
-   "profit": -193.16,
-   "exp": 64.33,
+   "w": 67,
+   "profit": -260.76,
+   "exp": 64.82,
    "legs": 765,
-   "expRaw": 61.31
+   "expRaw": 61.79
   },
   "High Floor": {
-   "n": 236,
-   "w": 83,
-   "profit": -432.48,
-   "exp": 80.14,
-   "legs": 708,
-   "expRaw": 78.28
+   "n": 234,
+   "w": 79,
+   "profit": -503.76,
+   "exp": 80.41,
+   "legs": 702,
+   "expRaw": 78.53
   },
   "Value": {
    "n": 254,
-   "w": 46,
-   "profit": -54.92,
-   "exp": 43.12,
+   "w": 44,
+   "profit": -35.22,
+   "exp": 42,
    "legs": 762,
-   "expRaw": 40.93
+   "expRaw": 38.74
   },
   "High-Floor 3": {
    "n": 59,
-   "w": 25,
-   "profit": -9,
-   "exp": 21.77,
+   "w": 29,
+   "profit": 78.32,
+   "exp": 21.94,
    "legs": 177,
-   "expRaw": 21.77
+   "expRaw": 21.94
   },
   "TD Trio": {
    "n": 66,
    "w": 14,
    "profit": -33.81,
-   "exp": 13.19,
+   "exp": 13.31,
    "legs": 198,
-   "expRaw": 13.15
+   "expRaw": 13.27
   },
   "Yardage 4-Leg": {
    "n": 66,
-   "w": 6,
-   "profit": 119.83,
+   "w": 7,
+   "profit": 260.02,
    "exp": 5.16,
    "legs": 264,
-   "expRaw": 5.08
+   "expRaw": 5.07
   },
   "Lions Safe": {
    "n": 49,
    "w": 14,
-   "profit": 128,
-   "exp": 10.46,
+   "profit": 126.75,
+   "exp": 10.51,
    "legs": 196,
-   "expRaw": 9.13
+   "expRaw": 9.2
   },
   "Shootout": {
-   "n": 232,
-   "w": 44,
-   "profit": 620.13,
-   "exp": 34.98,
-   "legs": 928,
-   "expRaw": 26.7
-  },
-  "Best Value 3": {
-   "n": 34,
-   "w": 6,
-   "profit": 0.9,
-   "exp": 5.65,
-   "legs": 102,
-   "expRaw": 5.65
+   "n": 233,
+   "w": 43,
+   "profit": 529.86,
+   "exp": 36.19,
+   "legs": 932,
+   "expRaw": 27.19
   },
   "Lions Shootout": {
-   "n": 34,
-   "w": 7,
-   "profit": 144.23,
-   "exp": 4.82,
-   "legs": 136,
-   "expRaw": 3.87
+   "n": 35,
+   "w": 9,
+   "profit": 266.8,
+   "exp": 5.1,
+   "legs": 140,
+   "expRaw": 3.97
+  },
+  "Best Value 3": {
+   "n": 27,
+   "w": 9,
+   "profit": 283.58,
+   "exp": 4.52,
+   "legs": 81,
+   "expRaw": 4.53
   }
  },
  "teamParlays": {},
@@ -1465,20 +1481,20 @@
   "pieces": {
    "n": 15534,
    "w": 10570,
-   "ours": 10240.6,
-   "book": 11323.9
+   "ours": 10289,
+   "book": 11325.1
   },
   "straights": {
    "n": 8223,
-   "w": 4441,
-   "ours": 4686.2,
-   "book": 4431.3
+   "w": 4443,
+   "ours": 4616.3,
+   "book": 4425.7
   },
   "tds": {
    "n": 4140,
-   "w": 1577,
-   "ours": 1521,
-   "book": 1710.4
+   "w": 1584,
+   "ours": 1525.7,
+   "book": 1710.9
   }
  },
  "games": {
@@ -1489,350 +1505,350 @@
   "over|fell 1-2.5": {
    "n": 20523,
    "w": 9625,
-   "exp": 9365.9,
+   "exp": 9443.4,
    "book": 10232.3,
    "games": 244
   },
   "over|fell 1-2.5|2023": {
    "n": 3869,
    "w": 1838,
-   "exp": 1756.8,
+   "exp": 1769,
    "book": 1908.6,
    "games": 82
   },
   "under|fell 1-2.5": {
    "n": 7275,
    "w": 3839,
-   "exp": 3941.5,
+   "exp": 3902.7,
    "book": 3711.1,
    "games": 244
   },
   "under|fell 1-2.5|2023": {
    "n": 2084,
    "w": 1107,
-   "exp": 1126.2,
+   "exp": 1116.6,
    "book": 1057,
    "games": 82
   },
   "under|fell 1-2.5|50+": {
-   "n": 6136,
-   "w": 3305,
-   "exp": 3405.8,
-   "book": 3186,
+   "n": 5995,
+   "w": 3229,
+   "exp": 3300.9,
+   "book": 3117.6,
    "games": 244
   },
   "over|fell 1-2.5|50+": {
-   "n": 6686,
-   "w": 4136,
-   "exp": 4053.5,
-   "book": 4294.7,
+   "n": 6888,
+   "w": 4231,
+   "exp": 4173.8,
+   "book": 4404.4,
    "games": 244
   },
   "over|flat": {
    "n": 27989,
    "w": 12961,
-   "exp": 12856.6,
+   "exp": 12967.2,
    "book": 13966.3,
    "games": 309
   },
   "over|flat|2023": {
    "n": 5679,
    "w": 2594,
-   "exp": 2596.1,
+   "exp": 2613.7,
    "book": 2797.8,
    "games": 105
   },
   "under|flat": {
    "n": 9674,
    "w": 5137,
-   "exp": 5213.4,
+   "exp": 5158.4,
    "book": 4934.3,
    "games": 309
   },
   "under|flat|2023": {
    "n": 2747,
    "w": 1428,
-   "exp": 1471.5,
+   "exp": 1458.1,
    "book": 1391.2,
    "games": 105
   },
   "under|flat|50+": {
-   "n": 8023,
-   "w": 4382,
-   "exp": 4438,
-   "book": 4168.7,
+   "n": 7830,
+   "w": 4303,
+   "exp": 4293,
+   "book": 4075.5,
    "games": 309
   },
   "over|rose 1-2.5": {
    "n": 18425,
    "w": 9005,
-   "exp": 8454,
+   "exp": 8526.9,
    "book": 9172.7,
    "games": 204
   },
   "over|rose 1-2.5|2023": {
    "n": 3665,
    "w": 1831,
-   "exp": 1660,
+   "exp": 1672.1,
    "book": 1798.3,
    "games": 63
   },
   "under|rose 1-2.5": {
    "n": 6312,
    "w": 3185,
-   "exp": 3401.3,
+   "exp": 3366.1,
    "book": 3221.2,
    "games": 204
   },
   "under|rose 1-2.5|2023": {
    "n": 1607,
    "w": 801,
-   "exp": 863.3,
+   "exp": 855.5,
    "book": 815.6,
    "games": 63
   },
   "under|rose 1-2.5|50+": {
-   "n": 5218,
-   "w": 2720,
-   "exp": 2889.9,
-   "book": 2717.1,
+   "n": 5096,
+   "w": 2651,
+   "exp": 2798.1,
+   "book": 2657.8,
+   "games": 204
+  },
+  "over|rose 1-2.5|50+": {
+   "n": 6343,
+   "w": 3992,
+   "exp": 3854.3,
+   "book": 4046.5,
    "games": 204
   },
   "over|flat|50+": {
-   "n": 9360,
-   "w": 5637,
-   "exp": 5681,
-   "book": 5994.7,
+   "n": 9632,
+   "w": 5787,
+   "exp": 5844.1,
+   "book": 6142,
    "games": 307
-  },
-  "over|rose 1-2.5|50+": {
-   "n": 6180,
-   "w": 3921,
-   "exp": 3752.5,
-   "book": 3958.3,
-   "games": 203
   },
   "over|fell 3+": {
    "n": 3188,
    "w": 1411,
-   "exp": 1454.8,
+   "exp": 1469,
    "book": 1593.7,
    "games": 35
   },
   "over|fell 3+|2023": {
    "n": 596,
    "w": 253,
-   "exp": 269,
+   "exp": 271.6,
    "book": 294,
    "games": 10
   },
   "under|fell 3+": {
    "n": 1038,
    "w": 583,
-   "exp": 564.8,
+   "exp": 558.5,
    "book": 530.7,
    "games": 35
   },
   "under|fell 3+|2023": {
    "n": 240,
    "w": 138,
-   "exp": 128.8,
+   "exp": 127.5,
    "book": 120.9,
    "games": 10
   },
   "under|fell 3+|50+": {
-   "n": 883,
-   "w": 515,
-   "exp": 491.6,
-   "book": 459,
+   "n": 868,
+   "w": 508,
+   "exp": 478.4,
+   "book": 451.8,
    "games": 35
   },
   "over|fell 3+|50+": {
-   "n": 1059,
-   "w": 640,
-   "exp": 645.3,
-   "book": 685.1,
+   "n": 1087,
+   "w": 658,
+   "exp": 663,
+   "book": 700.5,
    "games": 35
   },
   "over|rose 3+": {
    "n": 952,
    "w": 456,
-   "exp": 432.3,
+   "exp": 436.5,
    "book": 469.8,
    "games": 10
   },
   "over|rose 3+|2023": {
    "n": 265,
    "w": 132,
-   "exp": 120.6,
+   "exp": 121.9,
    "book": 129.8,
    "games": 3
   },
   "under|rose 3+": {
    "n": 295,
    "w": 147,
-   "exp": 158.9,
+   "exp": 157.2,
    "book": 150.7,
    "games": 10
   },
   "under|rose 3+|2023": {
    "n": 85,
    "w": 41,
-   "exp": 45.6,
+   "exp": 45.1,
    "book": 43.5,
    "games": 3
   },
   "under|rose 3+|50+": {
-   "n": 249,
-   "w": 128,
-   "exp": 137.3,
-   "book": 129.3,
+   "n": 239,
+   "w": 122,
+   "exp": 130.8,
+   "book": 124.4,
    "games": 10
   },
   "over|rose 3+|50+": {
-   "n": 309,
-   "w": 200,
-   "exp": 188.1,
-   "book": 198.9,
+   "n": 323,
+   "w": 204,
+   "exp": 196.4,
+   "book": 206.3,
    "games": 10
   },
   "over|flat|2024": {
    "n": 7847,
    "w": 3730,
-   "exp": 3537.7,
+   "exp": 3567.4,
    "book": 3859.1,
    "games": 90
   },
   "under|flat|2024": {
    "n": 2663,
    "w": 1391,
-   "exp": 1437.2,
+   "exp": 1424.3,
    "book": 1357.3,
    "games": 90
   },
   "over|rose 1-2.5|2024": {
    "n": 6761,
    "w": 3336,
-   "exp": 3047.4,
+   "exp": 3073.5,
    "book": 3309.6,
    "games": 78
   },
   "under|rose 1-2.5|2024": {
    "n": 2345,
    "w": 1159,
-   "exp": 1263.9,
+   "exp": 1252.5,
    "book": 1196.9,
    "games": 78
   },
   "over|fell 3+|2024": {
    "n": 800,
    "w": 316,
-   "exp": 353.3,
+   "exp": 356.6,
    "book": 392.3,
    "games": 10
   },
   "under|fell 3+|2024": {
    "n": 279,
    "w": 166,
-   "exp": 152.7,
+   "exp": 151.1,
    "book": 141.8,
    "games": 10
   },
   "over|fell 1-2.5|2024": {
    "n": 7704,
    "w": 3623,
-   "exp": 3457.1,
+   "exp": 3484.9,
    "book": 3783.9,
    "games": 88
   },
   "under|fell 1-2.5|2024": {
    "n": 2546,
    "w": 1318,
-   "exp": 1379.1,
+   "exp": 1367.1,
    "book": 1298.8,
    "games": 88
   },
   "over|rose 3+|2024": {
    "n": 491,
    "w": 235,
-   "exp": 219.8,
+   "exp": 221.7,
    "book": 240.8,
    "games": 5
   },
   "under|rose 3+|2024": {
    "n": 159,
    "w": 77,
-   "exp": 85.7,
+   "exp": 84.9,
    "book": 80.8,
    "games": 5
   },
   "over|flat|2025": {
    "n": 14463,
    "w": 6637,
-   "exp": 6722.7,
+   "exp": 6786.1,
    "book": 7309.3,
    "games": 114
   },
   "under|flat|2025": {
    "n": 4264,
    "w": 2318,
-   "exp": 2304.8,
+   "exp": 2276,
    "book": 2185.8,
    "games": 114
   },
   "over|rose 1-2.5|2025": {
    "n": 7999,
    "w": 3838,
-   "exp": 3746.5,
+   "exp": 3781.2,
    "book": 4064.7,
    "games": 63
   },
   "under|rose 1-2.5|2025": {
    "n": 2360,
    "w": 1225,
-   "exp": 1274,
+   "exp": 1258.1,
    "book": 1208.7,
    "games": 63
   },
   "over|fell 1-2.5|2025": {
    "n": 8950,
    "w": 4164,
-   "exp": 4152,
+   "exp": 4189.5,
    "book": 4539.9,
    "games": 74
   },
   "under|fell 1-2.5|2025": {
    "n": 2645,
    "w": 1414,
-   "exp": 1436.2,
+   "exp": 1419,
    "book": 1355.3,
    "games": 74
   },
   "over|fell 3+|2025": {
    "n": 1792,
    "w": 842,
-   "exp": 832.5,
+   "exp": 840.7,
    "book": 907.4,
    "games": 15
   },
   "under|fell 3+|2025": {
    "n": 519,
    "w": 279,
-   "exp": 283.2,
+   "exp": 279.9,
    "book": 268,
    "games": 15
   },
   "over|rose 3+|2025": {
    "n": 196,
    "w": 89,
-   "exp": 91.9,
+   "exp": 92.8,
    "book": 99.2,
    "games": 2
   },
   "under|rose 3+|2025": {
    "n": 51,
    "w": 29,
-   "exp": 27.6,
+   "exp": 27.2,
    "book": 26.4,
    "games": 2
   }

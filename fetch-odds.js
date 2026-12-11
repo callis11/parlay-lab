@@ -11,7 +11,18 @@ if (!KEY) { console.error("Set ODDS_API_KEY first."); process.exit(1); }
 
 const BASE = "https://api.the-odds-api.com/v4/sports/americanfootball_nfl";
 // The four books the site shows. Up to 10 books costs the same as one region.
-const BOOKS = "fanduel,draftkings,betmgm,betrivers";
+const SITE_BOOKS = "fanduel,draftkings,betmgm,betrivers";
+// Sharp books (Dec 11): Pinnacle and Circa take big bets at a small cut, so their prices are the best read of the true chance.
+// They ride along in the same calls (6 books is still one group of up to 10, so no extra credits) and are saved apart from the
+// site's four as ev.sharp, so no page, price list or parlay sees them. odds.json "sharpSeen" says what came back. If the API
+// rejects the longer list, the run falls back to the four books. SHARP_BOOKS=none turns it off.
+let SHARP = (process.env.SHARP_BOOKS === undefined ? "pinnacle,circasports" : process.env.SHARP_BOOKS === "none" ? "" : process.env.SHARP_BOOKS).split(",").filter(Boolean);
+let BOOKS = SITE_BOOKS + (SHARP.length ? "," + SHARP.join(",") : "");
+const sharpSeen = {};
+function split(ev, kind) { if (!ev || !ev.bookmakers) return ev; const sh = ev.bookmakers.filter(b => SITE_BOOKS.split(",").indexOf(b.key) < 0);
+  if (sh.length) { ev.sharp = sh; ev.bookmakers = ev.bookmakers.filter(b => sh.indexOf(b) < 0);
+    for (const b of sh) { const o = sharpSeen[b.key] = sharpSeen[b.key] || { lines: 0, props: 0, markets: {} }; o[kind]++; for (const m of b.markets || []) o.markets[m.key] = (o.markets[m.key] || 0) + 1; } }
+  return ev; }
 const CORE_MARKETS = [
   "player_pass_yds", "player_rush_yds", "player_reception_yds", "player_anytime_td",
   "player_pass_yds_alternate", "player_rush_yds_alternate", "player_reception_yds_alternate"
@@ -41,7 +52,11 @@ function readOld() { try { return JSON.parse(fs.readFileSync("odds.json", "utf8"
 
 (async () => {
   const old = readOld();
-  const lines = await get(`${BASE}/odds?apiKey=${KEY}&bookmakers=${BOOKS}&markets=h2h,spreads,totals&oddsFormat=american&includeLinks=true&includeSids=true`);
+  let lines;
+  try { lines = await get(`${BASE}/odds?apiKey=${KEY}&bookmakers=${BOOKS}&markets=h2h,spreads,totals&oddsFormat=american&includeLinks=true&includeSids=true`); }
+  catch (e) { if (!SHARP.length) throw e; console.warn("Pull with sharp books failed (" + e.message + "): using the site's four books only."); SHARP = []; BOOKS = SITE_BOOKS;
+    lines = await get(`${BASE}/odds?apiKey=${KEY}&bookmakers=${BOOKS}&markets=h2h,spreads,totals&oddsFormat=american&includeLinks=true&includeSids=true`); }
+  lines.forEach(ev => split(ev, "lines"));
   console.log("credits remaining after game lines:", remaining);
   const weekEnd = Date.now() + 7 * 24 * 3600 * 1000;
   // Only buy props for games that haven't kicked off (Sunday afternoon pulls skip the 1 PM games, etc.)
@@ -63,13 +78,13 @@ function readOld() { try { return JSON.parse(fs.readFileSync("odds.json", "utf8"
   } else {
     for (const g of upcoming) {
       try {
-        props.push(await get(`${BASE}/events/${g.id}/odds?apiKey=${KEY}&bookmakers=${BOOKS}&markets=${markets.join(",")}&oddsFormat=american&includeLinks=true&includeSids=true`));
+        props.push(split(await get(`${BASE}/events/${g.id}/odds?apiKey=${KEY}&bookmakers=${BOOKS}&markets=${markets.join(",")}&oddsFormat=american&includeLinks=true&includeSids=true`), "props"));
       } catch (e) {
         // If the provider rejects one of the newer market names, fall back to the core list
         if (e.status === 422 && markets !== CORE_MARKETS) {
           console.warn("Extra markets rejected, falling back to core markets:", e.message);
           markets = CORE_MARKETS;
-          try { props.push(await get(`${BASE}/events/${g.id}/odds?apiKey=${KEY}&bookmakers=${BOOKS}&markets=${markets.join(",")}&oddsFormat=american&includeLinks=true&includeSids=true`)); }
+          try { props.push(split(await get(`${BASE}/events/${g.id}/odds?apiKey=${KEY}&bookmakers=${BOOKS}&markets=${markets.join(",")}&oddsFormat=american&includeLinks=true&includeSids=true`), "props")); }
           catch (e2) { console.warn("props failed for", g.id, e2.message); }
         } else console.warn("props failed for", g.id, e.message);
       }
@@ -82,7 +97,7 @@ function readOld() { try { return JSON.parse(fs.readFileSync("odds.json", "utf8"
   if (deepDue && remaining !== null && remaining > DEEP_MIN + upcoming.length * DEEP_MARKETS.length && process.env.DEEP !== "false") {
     let got = 0;
     for (const g of upcoming) {
-      try { const j = await get(`${BASE}/events/${g.id}/odds?apiKey=${KEY}&bookmakers=${BOOKS}&markets=${DEEP_MARKETS.join(",")}&oddsFormat=american&includeLinks=true&includeSids=true`);
+      try { const j = await get(`${BASE}/events/${g.id}/odds?apiKey=${KEY}&bookmakers=${SITE_BOOKS}&markets=${DEEP_MARKETS.join(",")}&oddsFormat=american&includeLinks=true&includeSids=true`);
         deep.events[g.id] = { t: g.commence_time, at: new Date().toISOString(), bookmakers: j.bookmakers || [] }; got++; }
       catch (e) { console.warn("more markets failed for", g.id, e.message); if (e.status === 422) break; }
     }
@@ -95,6 +110,8 @@ function readOld() { try { return JSON.parse(fs.readFileSync("odds.json", "utf8"
   for (const ev of props) { const d = deep.events[ev.id]; if (!d) continue;
     for (const db of d.bookmakers) { let b = (ev.bookmakers || []).find(x => x.key === db.key); if (!b) { b = { key: db.key, title: db.title, markets: [] }; (ev.bookmakers = ev.bookmakers || []).push(b); }
       b.markets = b.markets.filter(m => !DEEP_MARKETS.includes(m.key)).concat(db.markets.filter(m => DEEP_MARKETS.includes(m.key))); } }
-  fs.writeFileSync("odds.json", JSON.stringify({ fetchedAt: new Date().toISOString(), propsAt, creditsRemaining: remaining, pace: PACE.level, lines, props, deep }));
+  const seen = Object.keys(sharpSeen).length ? sharpSeen : (SHARP.length ? { none: "asked for " + SHARP.join(", ") + ", nothing came back" } : (old && old.sharpSeen) || null);
+  fs.writeFileSync("odds.json", JSON.stringify({ fetchedAt: new Date().toISOString(), propsAt, creditsRemaining: remaining, pace: PACE.level, sharpSeen: seen, lines, props, deep }));
+  console.log("Sharp books:", JSON.stringify(seen));
   console.log("Saved odds.json:", lines.length, "games,", props.length, "prop events. Credits remaining:", remaining);
 })();

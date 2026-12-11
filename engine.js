@@ -506,13 +506,22 @@
       function add(n, d, l, keep) { if (!l) return; var k = l.map(function (x) { return x.k + x.line; }).sort().join(); if (seen[k]) return; seen[k] = 1; out.push({ n: n, d: d, l: l });
         if (!keep) l.forEach(function (x) { var w = x.kind === "g" ? "G|" + x.ev : x.player; used[w] = (used[w] || 0) + 1; }); } // same keys as likelyPool's "who"
       function build(f) { return f(free()) || f(c0); }
-      add("Safest Shot at +50", "Highest chance to win about $5 (at least $4.75) on a $10 bet", build(function (q) { return bestCombo(q, 1.475, 3, sg); }));
+      var c50 = build(function (q) { return bestCombo(q, 1.475, 3, sg); }), c100 = build(function (q) { return bestCombo(q, 2, 4, sg); });
+      // Dec 11 test (backtest/cost-test-results.md): at small payouts one pick beats two, because it pays the book's cut once.
+      // Out of sample (2024, 2025, 2026 live): a one-pick +50 card won 63.8% vs 53.6% for the two-pick card at the same payout,
+      // +100 won 49.3% vs 43.3%, ahead in all three seasons. Added NEXT TO the parlay cards (owner: keep options, add more), and
+      // only when the single pick is likelier than that payout's parlay. Scans every pick directly (bestCombo's shortlist can miss one).
+      function single(n, d, target, card) { var s = c0.filter(function (x) { return dec(x.a) >= target; }).sort(function (x, y) { return y.p - x.p; })[0]; if (!s) return;
+        var ch = card ? chance(card) : 0; if (ch === null || s.p > ch) add(n, d, [s.leg], true); }
+      add("Safest Shot at +50", "Highest chance to win about $5 (at least $4.75) on a $10 bet", c50);
+      single("One-Pick Shot at +50", "One pick that pays about $5 on $10: likelier than any parlay at this payout", 1.475, c50);
       add("Safest Shot at +25", "Highest chance to win about $2.50 on a $10 bet", build(function (q) { return bestCombo(q, 1.25, 3, sg); }));
       // Lock: only when the likeliest pick is 70%+ (a 56% spread was showing as "Closest to a Lock" on a slate with no props yet)
       (function () { var s = c0.filter(function (x) { return x.a >= -400; }).sort(function (x, y) { return y.p - x.p; })[0]; if (s && s.p >= 0.7) add("Closest to a Lock", "The single pick we rate most likely to win", [s.leg], true); })();
       add("Best 2-Leg", "The two legs we rate most likely to hit", build(function (q) { return topN(q, 2, sg); }));
       add("Best 3-Leg", "The three legs we rate most likely to hit", build(function (q) { return topN(q, 3, sg); }));
-      add("Best Shot at +100", "Highest chance to double your money", build(function (q) { return bestCombo(q, 2, 4, sg); }));
+      add("Best Shot at +100", "Highest chance to double your money", c100);
+      single("One-Pick Shot at +100", "One pick that doubles your money: likelier than any parlay at this payout", 2, c100);
       add("Best Shot at +300", "Highest chance to pay 3 to 1 or better", build(function (q) { return bestCombo(q, 4, 4, sg); }));
       if (!sg) add("Best Shot at +600", "Highest chance to pay 6 to 1 or better", build(function (q) { return bestCombo(q, 7, 5, sg); }));
       if (week) {
