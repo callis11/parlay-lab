@@ -433,6 +433,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .gmulti button small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
 .gmulti button[aria-pressed="true"]{border-color:var(--flag);background:color-mix(in srgb,var(--flag) 18%,var(--bg))}
 .gmulti button[aria-pressed="true"]:before{content:"✓ ";color:var(--flag)}
+.pkn{font-size:12px;line-height:1.35;color:var(--ink);opacity:.85;margin:3px 0 2px;overflow-wrap:anywhere}
 .pc summary .nm:after{content:"Tap to open ▾";display:inline-block;margin-left:8px;font-family:"Barlow",sans-serif;font-size:11px;font-weight:700;color:var(--flag);letter-spacing:.02em;vertical-align:1px;white-space:nowrap}
 .pc[open] summary .nm:after{content:"Tap to close ▴"}
 header{position:relative}
@@ -699,6 +700,7 @@ button.ptflb{cursor:pointer}.ptflq{font-size:11px;font-weight:700;color:var(--mu
   <h2 class="fh">New to parlays?</h2>
   <p class="fsub">Yes shows the beginner help: what each number means, how a parlay works, how to place it. No keeps the screens simpler.</p>
   <div class="seg" id="newbSeg" style="display:flex;margin-bottom:14px"><button data-newb="yes" style="flex:1">Yes, explain things</button><button data-newb="no" style="flex:1">No, I know parlays</button></div>
+  <details class="mvbox" id="favMore"><summary class="fsub" style="cursor:pointer;color:var(--ink);font-weight:700">★ My teams and theme color (optional)</summary>
   <h2 class="fh" style="margin-top:14px">My teams</h2>
   <p class="fsub" id="favSub">Your team gets its own parlay chip, comes first on the Games tab, and leads the spotlight. When they're off, you get the game of the week.</p>
   <div id="favRows"></div>
@@ -706,6 +708,7 @@ button.ptflb{cursor:pointer}.ptflq{font-size:11px;font-weight:700;color:var(--mu
   <p class="fsub">Changes only the accent color (buttons, tabs, highlights). Green, yellow and red on percentages keep their meaning.</p>
   <div class="frow"><label for="themeSel">Team theme</label><select id="themeSel"></select></div>
   <div class="frow"><label for="themeCustom">Or pick any color</label><input type="color" id="themeCustom" value="#F7C600" style="width:56px;height:36px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface)"></div>
+  </details>
   <h2 class="fh" style="margin-top:14px">My betting apps</h2>
   <p class="fsub">Pick one or more. The slip gets an "Open in …" button for each, and the odds shown come from the one you choose below.</p>
   <div class="gmulti approw" id="appRows"></div>
@@ -930,7 +933,7 @@ function pctWord(p){if(p==null)return"";if(p>=0.55)return p>=0.95?"hits almost e
 // Is the price fair for the chance? Break-even = 1 ÷ payout. Most parlays lose a little over time (the book's cut stacks up).
 function priceVerdict(ch,d){if(ch==null||!d||d<=1)return null;var be=1/d,r=ch/be;
   var same=pct(ch)===pct(be);if(ch<0.05&&r>=0.95)return{k:"fair",short:"long shot, close to a fair price",be:be};return!same&&r>=1.05?{k:"good",short:"in your favor",be:be}:same||r>=0.95?{k:"fair",short:"about a fair price",be:be}:{k:"bad",short:"loses money over time",be:be}}
-function verdictLine(ch,d){var v=priceVerdict(ch,d);if(!v)return"";return'<span class="vd vd-'+v.k+'">Break-even '+pct(v.be)+' · '+v.short+'</span>'}
+function verdictLine(ch,d){var v=priceVerdict(ch,d);if(!v)return"";return'<span class="vd vd-'+v.k+'">Needs '+pct(v.be)+' to break even · '+v.short+'</span>'}
 // Slip names keep "Safe" in saved data (tracking), but on screen it reads "Likeliest": safest of the options, not safe
 function slipName(n){return String(n).replace(/\bSafe\b/,"Likeliest")}
 function pct(p){return p>0&&p<0.01?"1 in "+oneIn(p):Math.round(p*100)+"%"}
@@ -966,7 +969,7 @@ function themeUI(){var sel=$("themeSel"),o='<option value="">Default (yellow)</o
   [["NFL",NFL_T,TC.nfl],["NBA",NBA_T,TC.nba]].forEach(function(g){o+='<optgroup label="'+g[0]+'">'+Object.keys(g[1]).sort(function(a,b){return g[1][a].localeCompare(g[1][b])}).filter(function(k){return g[2][k]}).map(function(k){return'<option value="'+g[2][k]+'">'+esc(g[1][k])+'</option>'}).join("")+'</optgroup>'});
   sel.innerHTML=o;THEME_PREV=THEME_SAVED;sel.value=THEME_SAVED;if(sel.value!==THEME_SAVED)sel.value="";$("themeCustom").value=/^#[0-9a-f]{6}$/i.test(THEME_SAVED)?THEME_SAVED:"#F7C600"}
 function favOpen(first){FAVFIRST=first===true;
-  $("favH").hidden=!FAVFIRST;
+  $("favH").hidden=!FAVFIRST;if($("favMore"))$("favMore").open=!FAVFIRST;
   $("favCancel").textContent=FAVFIRST?"Skip":"Cancel";
   $("favRows").innerHTML=FAV_SPORTS.map(function(x){return'<div class="frow"><label for="fav_'+x[0]+'">'+x[1]+'</label><select id="fav_'+x[0]+'"><option>Loading…</option></select></div>'}).join("");
   FAVAPPS=MYAPPS.slice();FAVBOOK=BOOK;favApps();FAVNEWB=NEWB;newbSeg();
@@ -1438,7 +1441,7 @@ function genPick(pool,n,avoid,cx){
   return all[0]||null;
 }
 // How often slips with this many legs really hit vs what they claimed (past seasons); falls back to 0.9
-function genFactor(n){var w=0,e=0;if(BTR&&BTR.slips)for(var k in BTR.slips){var x=BTR.slips[k];if(Math.round(x.legs/x.n)===n){w+=x.w;e+=x.exp}}return e>20?Math.max(0.6,Math.min(1.1,(w+30*0.9)/(e+30))):0.9}
+function genFactor(n){var w=0,e=0;if(BTR&&BTR.slips)for(var k in BTR.slips){var x=BTR.slips[k];if(Math.round(x.legs/x.n)===n){w+=x.w;e+=x.exp}}return e>20?Math.max(0.6,Math.min(1,(w+30*0.9)/(e+30))):0.9}
 function legWhy(x){return storyLine(legStory(x.leg))}
 // Price, chance and the explainer note for a generated parlay (used when it's built and again after ⇄ Change)
 function genNums(LL){
@@ -1494,7 +1497,7 @@ function savePST(){try{localStorage.setItem("pst_"+SPORT,JSON.stringify(PST))}ca
 function slipHist(name){
   var b=SPORT==="nfl"&&BTR&&BTR.slips&&BTR.slips[name];if(!b||b.n<30)return null;
   var said=b.exp/b.n,K=60,fac=said>0?((b.w+K*said)/(b.n+K))/said:1,roi=b.profit/(10*b.n);
-  return{n:b.n,w:b.w,roi:roi,fac:Math.max(0.5,Math.min(1.3,fac)),weak:b.n>=40&&roi<=-0.2,proven:b.n>=40&&roi>=0};
+  return{n:b.n,w:b.w,roi:roi,fac:Math.max(0.5,Math.min(1,fac)), /* Dec 11: was up to 1.3; +600 showed "in your favor" off 41 wins vs 36.8 expected (normal luck) */weak:b.n>=40&&roi<=-0.2,proven:b.n>=40&&roi>=0};
 }
 // ---------- same-game correlation (learned from past seasons in backtest/corr.json) ----------
 var CORR=null;
@@ -1519,7 +1522,9 @@ function slipFlags(legs){
     if(l.p!=null&&l.p<0.45)red.push(l.n+" is only "+pct(l.p)+" to hit");
     if(l.live)soft.push(l.n+" is a live pick ("+liveScore(l.live)+", "+(l.live.detail||"in progress")+"): "+pct(l.p)+" is "+liveWhy(l)+", and the price is "+(l.live.real?(Engine.BOOK_NAMES[l.live.book]||l.live.book)+"'s live price at "+hm(l.live.pat):"our estimate (no live price yet)")+". Live prices move every play, so check the app before you bet");
     else if(l.time&&+new Date(l.time)<=now)red.push(l.n+": that game has started");
-    if(l.kind==="p"){var pp=pmap()[l.k];
+    if(l.kind==="p"&&l.px&&l.px.fanduel!==undefined&&l.px.draftkings!==undefined&&l.side!=="under"){var gapA=Math.abs(1/dec(l.px.fanduel)-1/dec(l.px.draftkings));
+       if(gapA>=0.04)soft.push(l.n+": FanDuel ("+fmt(l.px.fanduel)+") and DraftKings ("+fmt(l.px.draftkings)+") are "+Math.round(gapA*100)+" points apart. When the apps disagree this much the pick has hit about 51% this season (225 picks), far under either price, so we leave it out of the safest parlays");}
+     if(l.kind==="p"){var pp=pmap()[l.k];
       if(pp){var RR=pp.role;if(pp.injury)red.push(pp.player+" is on the injury report ("+pp.injury+")");else if(RR&&RR.gp===0)red.push(pp.player+" hasn't played a snap this season, so his numbers are from last season");else if(pp.missedLast)red.push(pp.player+" missed his team's last game");
         var bkR=isBackup(RR,l);if(bkR)red.push(pp.player+" is a backup ("+RR.dc+(RR.s3!=null?", "+Math.round(RR.s3*100)+"% of snaps lately":"")+"). Backups get fewer touches, and with the starter healthy his chances ride on game flow, so this pick can fall flat even when the % looks high");
         if(!bkR&&RR&&RR.gp>0&&l.side!=="under"&&RR.s3!=null&&RR.s3<0.4)soft.push(pp.player+" plays only "+Math.round(RR.s3*100)+"% of snaps lately"+(RR.dc&&!RR.st?" ("+RR.dc+", a backup)":"")+", so he gets few chances to hit the over");
@@ -1783,13 +1788,15 @@ function valueBox(x){if(x.ch==null||!x.d)return"";
   var h=(x.n===1&&lockHist(x.ch)?'<p class="vbx">'+lockHist(x.ch)+'.</p>':'')+typeHist(x)+'<p class="vbx"><b>In plain English:</b> '+tens+'. Each win pays '+tl+'$'+usd(win)+' on $10. Over time: about '+(ev>=0?"+":"−")+tl+'$'+usd(Math.abs(ev))+' per $10 bet'+(ev<0?" (the app's cut, multiplied by each pick)":"")+'.</p>';
   var rows=x.s.l.map(function(l){if(l.p==null||!l.a)return"";var d=dec(l.a),v=(l.p*d-1)*100,bk=1/d/1.045,R=l.kind==="p"&&typeof legRole==="function"?legRole(l):null,rt=R?roleTag(R,0,l):"";
     return'<li>'+esc(l.n)+(rt?' <small style="color:var(--muted)">('+esc(rt)+')</small>':"")+'<br><small>We '+Math.round(l.p*100)+'% · book about '+Math.round(bk*100)+'% · pays '+fmt(l.a)+' · value '+(v>=0?"+":"")+v.toFixed(1)+'¢ per $1'+(liveHist(l.p,1)?' · '+liveHist(l.p,1):'')+'</small></li>'}).join("");
-  h+='<details class="xp" style="margin:6px 0"><summary class="vbx" style="cursor:pointer;font-weight:700">Expert numbers</summary><ul class="rl" style="margin:6px 0">'+rows+'</ul><p class="vbx" style="font-size:12px">Value = our chance × the payout − 1. 0¢ is a fair bet. A parlay multiplies every pick\'s value, so small cuts grow with more picks. Book % has the app\'s cut taken out (about 4.5%).</p></details>';
+  h+='<details class="xp" style="margin:6px 0"><summary class="vbx" style="cursor:pointer;font-weight:700">Expert numbers</summary><ul class="rl" style="margin:6px 0">'+rows+'</ul><p class="vbx" style="font-size:12px">Value = our chance × the payout − 1. 0¢ is a fair bet. A parlay multiplies every pick\'s value, so small cuts grow with more picks. Book % has the app\'s cut taken out (about 4.5% on game lines; player props run 6-7%, so their book % reads a point or two high).</p></details>';
   return h}
+// Dec 11: say what the bet is on the card face (it used to show only icons until you tapped): up to 3 picks by name, then "+N more"
+function faceNames(L){if(!L||!L.length)return"";var s=L.slice(0,3).map(function(l){return esc(l.n)}).join('<br>');return'<div class="pkn">'+s+(L.length>3?'<br>+'+(L.length-3)+' more':'')+'</div>'}
 function slipCard(x,key){
   PRE[key]=x.s.l;PCUR[x.sig]=x.s.l;var p=x.s,bd=1;p.l.forEach(function(l){bd*=bestDec(l)});
   var shop=bd>x.d*1.02?'<p class="mt">Shop each pick for the best price: up to '+am(bd)+'</p>':"";
   return'<details class="pc"'+(PST.exp||POPEN===x.sig||x.open?" open":"")+' data-sig="'+escA(x.sig||"")+'"'+(x.tag?' data-tag="'+x.tag+'"':"")+'><summary><div class="tg"><span class="hbrow">'+(x.proven?'<span class="hb pr">Proven</span>':x.weak?'<span class="hb wk">Weak history</span>':"")+flagBadges(x.F)+'</span>'+(x.tag?TAGS[x.tag]+" · ":"")+x.n+(x.n===1?" pick":" picks")+(x.kind==="p"?" · props":x.kind==="g"?" · game lines":"")+'</div>'+
-    (x.ch!==null?'<div class="big" style="color:'+pctColor(x.ch)+'">'+pct(x.ch)+'</div><div class="pw"><span class="hlp">'+pctWord(x.ch)+'<br></span>'+verdictLine(x.ch,x.d)+'</div>':"")+'<div class="nm">'+esc(slipName(p.n))+'</div>'+(x.proven&&x.F.red.length?'<div class="mt" style="font-size:12px">Proven = this kind of parlay made money in past seasons. Red flag = something about these exact picks to check first: '+esc(x.F.red[0])+'.</div>':"")+
+    (x.ch!==null?'<div class="big" style="color:'+pctColor(x.ch)+'">'+pct(x.ch)+'</div><div class="pw"><span class="hlp">'+pctWord(x.ch)+'<br></span>'+verdictLine(x.ch,x.d)+'</div>':"")+'<div class="nm">'+esc(slipName(p.n))+'</div>'+faceNames(p.l)+(x.proven&&x.F.red.length?'<div class="mt" style="font-size:12px">Proven = this kind of parlay made money in past seasons. Red flag = something about these exact picks to check first: '+esc(x.F.red[0])+'.</div>':"")+
     '<div class="pcs">'+p.l.slice(0,6).map(function(l){return legIcon(l,true)}).join("")+(p.l.length>6?'<span class="more">+'+(p.l.length-6)+'</span>':"")+'</div>'+
     '<div class="odrow"><span class="od">'+(x.sg?"~":"")+am(x.d)+'</span></div>'+
     '<div class="mt">'+(x.stake?"$"+usd(x.stake)+" wins "+(x.sg?"~":"")+"$"+usd(x.stake*(x.d-1)):usualWins(x.d,x.sg?"~":""))+(x.plan!=null?"":'<button class="qplus" data-pre="'+key+'" data-ico="1" data-qn="'+escA(slipName(p.n))+'" aria-label="Add this bet to my slip" title="Add to my bets">+</button>')+'</div>'+(x.chg||x.noSwap||x.gen||x.plan!=null?"":recLine(p.n))+'<button class="whyb" data-flip="1">ⓘ How we got this %</button>'+'</summary>'+
@@ -3235,7 +3242,7 @@ if(SPORT==="cbb"){document.title="ParlayLabs";$("tagline").textContent="Every Di
 if(SPORT==="nba"){document.title="ParlayLabs";$("tagline").textContent="Tonight's NBA lines, player prop hit rates, injuries and matchups. Tap picks to build a parlay.";}
 // ---------- Quick tour: first visit, and any time from the ⓘ button ----------
 var TOUR=[
- ["🧪","Welcome to ParlayLabs","Parlays built from live sportsbook odds and real history: every player's recent games, his record at each line, every team's record against the spread and on overs this season and last, and (NFL) three replayed seasons. Every % is our honest chance to hit.","Pick a sport at the top: NFL, NBA, NCAAF or NCAAB."],
+ ["🧪","Welcome to ParlayLabs","Every % starts from the sportsbook's own price with its cut taken out, then gets checked against real history: every player's recent games, his record at each line, how picks like it really hit this season and (NFL) in three replayed seasons. The price does most of the work; the history is the why, and it nudges the number when the two disagree.","Pick a sport at the top: NFL, NBA, NCAAF or NCAAB."],
  ["🔢","Reading the odds","<b>Parlay</b> = 2 or more picks in one bet. Every pick has to win, and that\'s why it pays more.<br><br><b>ML</b> (moneyline) = pick who wins, by any score. <b>Spread</b> (−3.5) = the favorite must win by 4 or more; the underdog (+3.5) can lose by 3 or less and still win the bet. <b>Over / Under</b> = total points by both teams.<br><br><b>−138</b> = favorite: $10 wins $7.25. <b>+110</b> = underdog: $10 wins $11. <b>% to hit</b> = our honest estimate that every pick wins. Low is normal for parlays.<br><br><b>Prop</b> = a bet on one player\'s stats (yards, catches, points). <b>ATS</b> (against the spread) and <b>covered</b> = won the bet once the spread is counted. <b>Push</b> = landed exactly on the number, so you get your money back.","Every word here is also in How to read these cards on the Parlays tab."],
  ["⚡","Parlays tab","<b>Easiest way:</b> pick a slate chip, tap <b>Add bet</b> on a parlay you like, then <b>Open in FanDuel</b>.<br><br>The <b>ParlayLabs Generator</b> (below the list) lets you choose how many picks, a risk level (Low, Medium, High) and games, builds the best one it can and explains every pick. <b>Generate another</b> gives the next best.<br><br><b>Slate chips</b> at the top show our top 3 parlays for each day or window; the <b>ParlayLabs Generator</b> below the list builds one from your choices. Tags: <b>All green</b> (every pick 70%+), <b>Spread out</b> (every pick a different game), <b>⚑ Red flag</b> (something to check first).","Circle colors show each pick's chance: green 70%+, yellow 50–69%, red under 50%."],
  ["ⓘ","Why trust the %?","Every pick tells the same story wherever you open it: <b>The price</b> · <b>Recent form</b> · <b>Past seasons</b> · <b>Matchup</b> (vs this opponent, past meetings, line moves) · <b>How we got the %</b>.<br><br>Tap <b>How we got this %</b> on a parlay to flip it. Same-game picks are adjusted for how pairs like them really finished together. <b>Proven</b> and <b>Weak history</b> (NFL) show how that parlay type did in replayed seasons.","Estimates, not guarantees. They hold up over many bets, not one."],

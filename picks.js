@@ -173,7 +173,7 @@ function buildCards(cards, book) {
         if (r.p === undefined || (opt.minN && r.n < opt.minN)) continue;
         const base = { kind: "p", player: p.player, team: p.team, label: p.label, td: p.td, line: r.line, bk: bk === BOOK ? undefined : bk, flag: p.healthy ? undefined : 1 };
         if (!opt.range || (r.a >= -400 && r.a <= 250)) out.push(Object.assign({}, base, { side: "over", a: r.a, p0: r.p0, p: r.p }));
-        if (opt.unders && r.under !== undefined && !p.td && (!opt.range || (r.under >= -400 && r.under <= 250))) out.push(Object.assign({}, base, { side: "under", a: r.under, p0: r.p0 !== undefined ? 1 - r.p0 : undefined, p: r.pu }));
+        if (opt.unders && r.under !== undefined && !p.td && (!opt.range || (r.under >= -400 && r.under <= 250))) out.push(Object.assign({}, base, { side: "under", a: r.under, p0: r.pu0 !== undefined ? r.pu0 : (r.p0 !== undefined ? 1 - r.p0 : undefined), p: r.pu })); // Dec 11: the under's own estimate, same as the report cards (was 1 - the over's, about 2 pts lower)
       }
     }
     return out;
@@ -258,7 +258,7 @@ function gradeLeg(l, games, stats) {
     if (!pl || !pl[norm(l.player)]) return "void";
     r = {};
   }
-  const v = l.td ? (+r.rushing_tds || 0) + (+r.receiving_tds || 0)
+  const v = l.td ? Engine.NFL_STAT["Anytime TD"](r)
     : SPORT === "nba" ? ({ "Points": r.pts, "Rebounds": r.reb, "Assists": r.ast, "Threes": r.fg3, "Pts + reb + ast": r.pts + r.reb + r.ast })[l.label]
     : (Engine.NFL_STAT[l.label] ? Engine.NFL_STAT[l.label](r) : undefined);
   if (v === undefined || isNaN(v)) return "void";
@@ -350,7 +350,9 @@ function gradeLeg(l, games, stats) {
   // ---------- learn from results ----------
   // For each kind of leg (market + price range), compare how often it hit with our raw estimate.
   // The correction is shrunk toward "no change" until there are lots of results, and capped at +/-25%.
-  const K = 40, MIN_LEGS = 15, byCat = {}, byStrategy = {};
+  // Dec 11 review: K 40 -> 200 and the cap 25% -> 15%. 44 of 126 corrections were moving a % by 5%+ on a gap inside normal luck;
+  // out-of-sample on live weeks 11-13 the steadier setting scored .23822 vs .23838 (better weeks 12-13, a hair worse week 11).
+  const K = 200, CAP = 0.15, MIN_LEGS = 15, byCat = {}, byStrategy = {};
   // Learn from every graded leg in the gradebook; if there are none yet, use the slip legs
   const useBook = graded.legs.length > 0;
   // Only legs rated by the current model (Nov 3 change: book is the backbone, HIST_K=120). Older live legs carry the old,
@@ -391,7 +393,7 @@ function gradeLeg(l, games, stats) {
   for (const k in byCat) {
     const c = byCat[k], m = c.exp / c.n;
     c.rate = +(c.hits / c.n).toFixed(3); c.est = +m.toFixed(3); c.n = Math.round(c.n);
-    if (c.n >= MIN_LEGS) c.factor = +Math.min(1.25, Math.max(0.75, ((c.hits + K * m) / (c.n + K)) / m)).toFixed(3);
+    if (c.n >= MIN_LEGS) c.factor = +Math.min(1 + CAP, Math.max(1 - CAP, ((c.hits + K * m) / (c.n + K)) / m)).toFixed(3);
   }
   for (const k in byStrategy) { const st = byStrategy[k]; st.profit = +st.profit.toFixed(2); st.roi = +(st.profit / (10 * st.n)).toFixed(3); }
   // Estimate vs reality: group every graded leg by what we predicted

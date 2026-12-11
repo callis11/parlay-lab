@@ -23,7 +23,7 @@
   var NFL_STAT = {
     "Passing yards": function (r) { return n0(r.passing_yards); }, "Rushing yards": function (r) { return n0(r.rushing_yards); }, "Receiving yards": function (r) { return n0(r.receiving_yards); },
     "Receptions": function (r) { return n0(r.receptions); }, "Passing TDs": function (r) { return n0(r.passing_tds); }, "Rush + rec yards": function (r) { return n0(r.rushing_yards) + n0(r.receiving_yards); },
-    "Anytime TD": function (r) { return n0(r.rushing_tds) + n0(r.receiving_tds); },
+    "Anytime TD": function (r) { return n0(r.rushing_tds) + n0(r.receiving_tds) + n0(r.special_teams_tds) + n0(r.def_tds) + n0(r.fumble_recovery_tds); }, // Dec 11: any TD he scores himself (returns and fumble recoveries count at the books)
     "Pass attempts": function (r) { return n0(r.attempts); }, "Completions": function (r) { return n0(r.completions); }, "Interceptions thrown": function (r) { return n0(r.passing_interceptions); },
     "Rush attempts": function (r) { return n0(r.carries); }, "Rushing TDs": function (r) { return n0(r.rushing_tds); }, "Receiving TDs": function (r) { return n0(r.receiving_tds); },
     "Rush + rec TDs": function (r) { return n0(r.rushing_tds) + n0(r.receiving_tds); }, "Pass + rush + rec yards": function (r) { return n0(r.passing_yards) + n0(r.rushing_yards) + n0(r.receiving_yards); },
@@ -224,6 +224,9 @@
         }
         var mlA = oc(h, e.away_team).price, mlH = oc(h, e.home_team).price;
         var raw = { "sp-a": nv(as.price, hs.price), "sp-h": nv(hs.price, as.price), "ml-a": nv(mlA, mlH), "ml-h": nv(mlH, mlA), "ov": nv(ov.price, un.price), "un": nv(un.price, ov.price) };
+        // Dec 11 review: tried capping game-line corrections so they could only lower the no-vig % (a 52% spread was showing 56%).
+        // The 2023-25 replay did worse with the cap (all parlay types -2.9% vs -1.0% without), so it is NOT applied; the steadier
+        // K=200 learning in picks.js and the 70% floor on the Lock card handle that case instead.
         function cg(pp, t, a) { return calibrate(pp, category({ kind: "g", t: t, a: a }), opts.calib); }
         // Each book's add-to-bet-slip link for each side
         function fl(mkey, name) {
@@ -279,10 +282,15 @@
         var p0;
         var ua = r.under ? r.under[book] : undefined, pu, pu0;
         var sg = null, sgU = null, pc, pcU;
-        if (r.p !== undefined && ua !== undefined) { var impU = 1 / dec(ua) / 1.045, wu = r.n / (r.n + HIST_K); pu0 = wu * (1 - r.p) + (1 - wu) * impU; pu = calibrate(pu0, category({ kind: "p", label: p.label, a: ua, side: "under", flag: flag }), opts.calib);
+        // Dec 11 review: a main line has both prices, so take the book's cut out exactly (over / (over + under)) instead of a flat 4.5%.
+        // Measured Dec 11 on two-sided props: FanDuel 6.7%, DraftKings 5.9%, BetMGM 7.1%, BetRivers 7.4%. Alt lines (one price) keep 4.5% + calibration.
+        var two = ua !== undefined, io = 1 / dec(a), iu = two ? 1 / dec(ua) : 0;
+        if (r.p !== undefined && ua !== undefined) { var impU = iu / (io + iu), wu = r.n / (r.n + HIST_K); pu0 = wu * (1 - r.p) + (1 - wu) * impU; pu = calibrate(pu0, category({ kind: "p", label: p.label, a: ua, side: "under", flag: flag }), opts.calib); pcU = pu;
           if (ectx) { sgU = edgeSigns(p, "under", r, Object.assign({ imp: impU, closeA: ua }, ectx)); pcU = pu; pu = Math.max(0.02, Math.min(0.97, pu + edgeTotal(sgU) / 100)); } }
-        if (r.p !== undefined) { var imp = 1 / dec(a) / 1.045, w = r.n / (r.n + HIST_K); pa = w * r.p + (1 - w) * imp; p0 = pa;
+        if (r.p !== undefined) { var imp = two ? io / (io + iu) : io / 1.045, w = r.n / (r.n + HIST_K); pa = w * r.p + (1 - w) * imp; p0 = pa;
           pa = calibrate(pa, category({ kind: "p", label: p.label, a: a, flag: flag }), opts.calib);
+          // the two sides of one line can't add to more than 100%: if the separate corrections pushed them over, scale both back
+          if (two && pcU !== undefined && pa + pcU > 1) { var sc = 1 / (pa + pcU), puN = pcU * sc; pa = pa * sc; pu = Math.max(0.02, Math.min(0.97, puN + (sgU ? edgeTotal(sgU) / 100 : 0))); pcU = puN; }
           if (ectx) { sg = edgeSigns(p, "over", r, Object.assign({ imp: imp, closeA: a }, ectx)); pc = pa; pa = Math.max(0.02, Math.min(0.97, pa + edgeTotal(sg) / 100)); }
           ev = pa * dec(a) - 1; fair = pa >= 0.5 ? Math.round(-100 * pa / (1 - pa)) : Math.round(100 * (1 - pa) / pa); }
         var b = { a: a, book: BOOK_NAMES[book] || book };
@@ -300,6 +308,18 @@
     function underLeg(p, r) { if (r.under === undefined || r.pu === undefined) return null;
       return { k: "P|" + p.id + "|u", kind: "p", side: "under", since: r.since ? [r.since[1] - r.since[0], r.since[1]] : r.since, line: r.line, n: p.player + " under " + r.line + " " + unit(p.label, r.line), a: r.under, ev: p.ev, time: p.g.t, player: p.player, team: p.team, label: p.label, td: false, p: r.pu, p0: r.pu0, pc: r.pcU, sg: r.sgU, px: r.pxU, best: { a: r.under, book: BOOK_NAMES[book] || book }, links: null }; }
     function propLeg(p, r) { return { k: "P|" + p.id, kind: "p", since: r.since, line: r.line, n: rungName(p, r), a: r.a, ev: p.ev, time: p.g.t, player: p.player, team: p.team, label: p.label, td: p.td, p: r.p, p0: r.p0, pc: r.pc, sg: r.sg, px: r.px, best: r.best, links: r.links }; }
+
+    // Dec 11 review. (1) Regulars only in the safest parlays: high-% overs on starters said 76.9% and hit 75.0% (1,162 report-card
+    // picks, weeks 9-13); non-starters said 74.9% and hit 65.7% (271); under 50% of snaps hit 65%. A regular = first on the depth
+    // chart and 40%+ of snaps this season, or 50%+ of snaps in 80%+ of his games (4+ games). No role data (other sports) = allowed.
+    function regular(p) { var R = p.role; if (!R || !/^(QB|RB|FB|WR|TE)$/.test(R.pos || "") || R.gp == null) return true;
+      if (R.gp === 0) return false;
+      if (R.st) return R.sa == null || R.sa >= 0.4;
+      return R.gp >= 4 && R.g50 != null && R.g50 / R.gp >= 0.8; }
+    // (2) Apps agree: when FanDuel and DraftKings are 4+ points apart on the same favorite it hit 51% with both prices near 67%
+    // (225 picks; 46% in the first half of the sample, 57% in the second). Usually news one price hasn't caught up with.
+    function appsAgree(r) { var x = r.px || {}, f = x.fanduel, d = x.draftkings; if (f === undefined || d === undefined) return true; return Math.abs(1 / dec(f) - 1 / dec(d)) < 0.04; }
+    function solid(p, r) { return regular(p) && appsAgree(r); }
 
     // ---------- presets ----------
     function favSide(g) { return g.legs["ml-h"].a <= g.legs["ml-a"].a ? "h" : "a"; }
@@ -328,7 +348,7 @@
         return out;
       }
       var out = []; function add(n, d, l, need) { if (l.length >= need) out.push({ n: n, d: d, l: l }); }
-      add("High-Floor 3", "Highest hit % at a fair price", pickN(c.filter(function (x) { return x.r.a <= -120 && x.r.a >= -350 && !x.p.td; }).sort(function (a, b) { return b.r.p - a.r.p; }), 3), 3);
+      add("High-Floor 3", "Highest hit % at a fair price", pickN(c.filter(function (x) { return solid(x.p, x.r) && x.r.a <= -120 && x.r.a >= -350 && !x.p.td; }).sort(function (a, b) { return b.r.p - a.r.p; }), 3), 3);
       add("Best Value 3", "Our estimate beats the price most", pickN(c.filter(function (x) { return x.r.p >= 0.5 && x.r.n >= 6 && x.r.a <= 150; }).sort(function (a, b) { return b.r.ev - a.r.ev; }), 3), 3);
       add("TD Trio", "Likeliest anytime TD scorers", pickN(c.filter(function (x) { return x.p.td && x.r.n >= 6; }).sort(function (a, b) { return b.r.p - a.r.p; }), 3), 3);
       add("Yardage 4-Leg", "Solid hit rates, plus-ish prices", pickN(c.filter(function (x) { return !x.p.td && x.r.p >= 0.5 && x.r.n >= 6 && x.r.a >= -200 && x.r.a <= 130; }).sort(function (a, b) { return b.r.ev - a.r.ev; }), 4), 4);
@@ -341,14 +361,14 @@
       var set = {}; ids.forEach(function (i) { set[i] = 1; });
       var props = []; P.forEach(function (p) {
         if (!set[p.ev] || (team && p.team !== team) || !p.healthy || !up(p.g)) return;
-        p.rungs.forEach(function (r) { if (r.p !== undefined && r.n >= 6) props.push({ leg: propLeg(p, r), who: p.player, ev: p.ev, p: r.p, a: r.a, e: r.ev, td: p.td }); });
+        p.rungs.forEach(function (r) { if (r.p !== undefined && r.n >= 6) props.push({ leg: propLeg(p, r), who: p.player, ev: p.ev, p: r.p, a: r.a, e: r.ev, td: p.td, ok: solid(p, r) }); });
       });
       var gs = G.filter(function (g) { return set[g.id] && up(g); }), gsL = G.filter(function (g) { return set[g.id] && liveGame(g); });
       function gl(g, t) { var L = gameLeg(g, t); return { leg: L, who: "G|" + g.id + "|" + (t === "ov" || t === "un" ? "tot" : "side"), ev: g.id, a: L.a, p: L.p }; }
       var by = function (f) { return function (a, b) { return f(b) - f(a); }; };
       function sideOf(g, abbr) { var m = data && data.games[g.id]; return m && m.home === abbr ? "h" : "a"; }
       return {
-        floors: props.filter(function (x) { return !x.td && x.a <= -120 && x.a >= -350; }).sort(by(function (x) { return x.p; })),
+        floors: props.filter(function (x) { return x.ok && !x.td && x.a <= -120 && x.a >= -350; }).sort(by(function (x) { return x.p; })),
         value: props.filter(function (x) { return x.p >= 0.45 && x.a <= 150; }).sort(by(function (x) { return x.e; })),
         plus: props.filter(function (x) { return x.p >= 0.4 && x.a >= 100 && x.a <= 180; }).sort(by(function (x) { return x.e; })),
         tds: props.filter(function (x) { return x.td; }).sort(by(function (x) { return x.p; })),
@@ -427,7 +447,7 @@
     // Every healthy rated prop rung and every game side, with our win chance. One leg per game.
     function likelyPool() {
       var c = [];
-      P.forEach(function (p) { if (!p.healthy || !up(p.g)) return; p.rungs.forEach(function (r) { if (r.p !== undefined && r.n >= 6 && r.a >= -400 && r.a <= 200) c.push({ leg: propLeg(p, r), who: p.player, ev: p.ev, p: r.p, a: r.a }); }); });
+      P.forEach(function (p) { if (!p.healthy || !up(p.g)) return; p.rungs.forEach(function (r) { if (r.p !== undefined && r.n >= 6 && r.a >= -400 && r.a <= 200 && solid(p, r)) c.push({ leg: propLeg(p, r), who: p.player, ev: p.ev, p: r.p, a: r.a }); }); });
       G.forEach(function (g) {
         if (up(g)) ["ml-a", "ml-h", "sp-a", "sp-h", "ov", "un"].forEach(function (t) { var a = g.legs[t].a; if (a >= -400 && a <= 200) c.push({ leg: gameLeg(g, t), who: "G|" + g.id, ev: g.id, p: g.p[t], a: a }); });
         else ["ml-a", "ml-h"].forEach(function (t) { if (!liveOK(g, t === "ml-a" ? "a" : "h")) return; var L = gameLeg(g, t); if (L.a >= -400 && L.a <= 200) c.push({ leg: L, who: "G|" + g.id, ev: g.id, p: L.p, a: L.a }); }); // started: live moneyline only
@@ -469,19 +489,29 @@
     function likelySlips(ids, week) {
       var set = {}; ids.forEach(function (i) { set[i] = 1; });
       var c = likelyPool().filter(function (x) { return set[x.ev]; }), out = [], sg = ids.length === 1;
-      var seen = {};
-      function add(n, d, l) { if (!l) return; var k = l.map(function (x) { return x.k + x.line; }).sort().join(); if (seen[k]) return; seen[k] = 1; out.push({ n: n, d: d, l: l }); }
-      add("Safest Shot at +50", "Highest chance to win about $5 (at least $4.75) on a $10 bet", bestCombo(c, 1.475, 3, sg));
-      add("Safest Shot at +25", "Highest chance to win about $2.50 on a $10 bet", bestCombo(c, 1.25, 3, sg));
-      (function () { var s = c.filter(function (x) { return x.a >= -400; }).sort(function (x, y) { return y.p - x.p; })[0]; if (s) add("Closest to a Lock", "The single pick we rate most likely to win", [s.leg]); })();
-      add("Best 2-Leg", "The two legs we rate most likely to hit", topN(c, 2, sg));
-      add("Best 3-Leg", "The three legs we rate most likely to hit", topN(c, 3, sg));
-      add("Best Shot at +100", "Highest chance to double your money", bestCombo(c, 2, 4, sg));
-      add("Best Shot at +300", "Highest chance to pay 3 to 1 or better", bestCombo(c, 4, 4, sg));
-      if (!sg) add("Best Shot at +600", "Highest chance to pay 6 to 1 or better", bestCombo(c, 7, 5, sg));
+      var seen = {}, c0 = c, used = {};
+      // Dec 11 review: week 13 went 26-81 mostly because a few picks sat in many parlays (Bengals ML in 6, Goff 275+ in 6).
+      // Tested a limit on how many of this group's payout cards one player or game side can be in. On the 2023-25 replay it cost
+      // win rate (these card types: no limit -9.2% per $1, limit 2 -10.4%, limit 1 -11.2%), because later cards get weaker picks.
+      // So the default is NO limit (each card stays the best build at its payout) and the site's "Shared pick" note warns instead.
+      // PL_CAP=n (Node) turns the limit on for tests. The Lock and the 10/15-pick weekly parlays never use up a spot.
+      var CAP = typeof process !== "undefined" && process.env && process.env.PL_CAP ? +process.env.PL_CAP : Infinity;
+      function free() { return c0.filter(function (x) { return (used[x.who] || 0) < CAP; }); }
+      function add(n, d, l, keep) { if (!l) return; var k = l.map(function (x) { return x.k + x.line; }).sort().join(); if (seen[k]) return; seen[k] = 1; out.push({ n: n, d: d, l: l });
+        if (!keep) l.forEach(function (x) { var w = x.kind === "g" ? "G|" + x.ev : x.player; used[w] = (used[w] || 0) + 1; }); } // same keys as likelyPool's "who"
+      function build(f) { return f(free()) || f(c0); }
+      add("Safest Shot at +50", "Highest chance to win about $5 (at least $4.75) on a $10 bet", build(function (q) { return bestCombo(q, 1.475, 3, sg); }));
+      add("Safest Shot at +25", "Highest chance to win about $2.50 on a $10 bet", build(function (q) { return bestCombo(q, 1.25, 3, sg); }));
+      // Lock: only when the likeliest pick is 70%+ (a 56% spread was showing as "Closest to a Lock" on a slate with no props yet)
+      (function () { var s = c0.filter(function (x) { return x.a >= -400; }).sort(function (x, y) { return y.p - x.p; })[0]; if (s && s.p >= 0.7) add("Closest to a Lock", "The single pick we rate most likely to win", [s.leg], true); })();
+      add("Best 2-Leg", "The two legs we rate most likely to hit", build(function (q) { return topN(q, 2, sg); }));
+      add("Best 3-Leg", "The three legs we rate most likely to hit", build(function (q) { return topN(q, 3, sg); }));
+      add("Best Shot at +100", "Highest chance to double your money", build(function (q) { return bestCombo(q, 2, 4, sg); }));
+      add("Best Shot at +300", "Highest chance to pay 3 to 1 or better", build(function (q) { return bestCombo(q, 4, 4, sg); }));
+      if (!sg) add("Best Shot at +600", "Highest chance to pay 6 to 1 or better", build(function (q) { return bestCombo(q, 7, 5, sg); }));
       if (week) {
-        add("Best 10-Leg of the Week", "The ten likeliest picks on the board, one per game where possible", topBig(c, 10));
-        add("Best 15-Leg of the Week", "The fifteen likeliest picks on the board, one per game where possible", topBig(c, 15));
+        add("Best 10-Leg of the Week", "The ten likeliest picks on the board, one per game where possible", topBig(c0, 10), true);
+        add("Best 15-Leg of the Week", "The fifteen likeliest picks on the board, one per game where possible", topBig(c0, 15), true);
       }
       return out;
     }
