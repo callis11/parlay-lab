@@ -8,6 +8,8 @@
   // Estimated live moneyline from a win %: a live book prices a little under fair (about a 3-pt cut on the favorite's side)
   function liveA(wp) { return amFromDec(1 / Math.min(0.985, Math.max(0.03, wp) + 0.03)); }
   function nick(n) { return n.split(" ").pop(); }
+  // Same name cleanup as picks.js / build-data.js norm(): lower case, no dots or suffixes
+  function nameKey(s) { return String(s || "").toLowerCase().replace(/[.'\u2019]/g, "").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); }
   var BOOKS = ["fanduel", "draftkings", "betmgm", "betrivers"];
   var BOOK_NAMES = { fanduel: "FanDuel", draftkings: "DraftKings", betmgm: "BetMGM", betrivers: "BetRivers" };
   function unit(label, n) {
@@ -270,7 +272,10 @@
     ((data && data.props) || []).forEach(function (p) {
       var g = live[p.event]; if (!g) return;
       // Healthy = no injury designation and played in his team's last game. Only healthy players go in auto parlays.
-      var healthy = !p.injury && !p.missedLast, flag = healthy ? undefined : 1;
+      // Dec 11: opts.out = {normalized name: {s: status, d: date}} from ESPN's game page, read on the phone (the site's status check).
+      // Anyone ESPN lists Out, Doubtful or on a reserve list is treated like an injury-tagged player: rated, flagged, never in auto parlays.
+      var es = opts.out && opts.out[nameKey(p.player)], esOut = !!(es && /out|doubtful|reserve|suspen|unable/i.test(es.s || ""));
+      var healthy = !p.injury && !p.missedLast && !esOut, flag = healthy ? undefined : 1;
       var gm = (data && data.games && data.games[p.event]) || {}, Wx = gm.weather || {}, isHome = p.team && gm.home ? gm.home === p.team : undefined;
       var mainR = (p.ladder || []).filter(function (x) { return x.under && x.under[book] !== undefined; })[0];
       var ectx = opts.edges ? { wind: Wx.wind === undefined || Wx.wind === null ? undefined : +Wx.wind, dome: Wx.roof === "dome", home: isHome, tsp: isHome === undefined ? null : g.legs[isHome ? "sp-h" : "sp-a"].pt,
@@ -298,7 +303,7 @@
         return { line: r.line, a: a, p: pa, p0: p0, pc: pc, sg: sg, hits: r.hits, n: r.n, since: r.since, vs: r.vs, fair: fair, ev: ev, best: b, links: r.links || (r.fd ? { fanduel: r.fd } : null), under: ua, pu: pu, pu0: pu0, pcU: pcU, sgU: sgU, px: r.prices, pxU: r.under || null };
       });
       if (!rungs.length) return;
-      P.push({ id: p.event + "|" + p.player + "|" + p.label, ev: p.event, g: g, player: p.player, team: p.team, opp: p.opp, oppF: p.oppF, windF: p.windF, injury: p.injury, missedLast: p.missedLast, healthy: healthy, role: p.role, gp: p.gp, tgt3: p.tgt3, pass3: p.pass3,
+      P.push({ id: p.event + "|" + p.player + "|" + p.label, ev: p.event, g: g, player: p.player, team: p.team, opp: p.opp, oppF: p.oppF, windF: p.windF, injury: p.injury, missedLast: p.missedLast, healthy: healthy, status: es ? es.s : null, role: p.role, gp: p.gp, tgt3: p.tgt3, pass3: p.pass3,
         label: p.label, td: p.td, avg: p.avg, recent: p.recent, rungs: rungs,
         best: Math.max.apply(null, rungs.map(function (r) { return r.ev === null || r.n < 6 || r.a > 400 ? -9 : r.ev; })),
         top: Math.max.apply(null, rungs.map(function (r) { return r.p || 0; })) });
@@ -349,9 +354,9 @@
       }
       var out = []; function add(n, d, l, need) { if (l.length >= need) out.push({ n: n, d: d, l: l }); }
       add("High-Floor 3", "Highest hit % at a fair price", pickN(c.filter(function (x) { return solid(x.p, x.r) && x.r.a <= -120 && x.r.a >= -350 && !x.p.td; }).sort(function (a, b) { return b.r.p - a.r.p; }), 3), 3);
-      add("Best Value 3", "Our estimate beats the price most", pickN(c.filter(function (x) { return x.r.p >= 0.5 && x.r.n >= 6 && x.r.a <= 150; }).sort(function (a, b) { return b.r.ev - a.r.ev; }), 3), 3);
-      add("TD Trio", "Likeliest anytime TD scorers", pickN(c.filter(function (x) { return x.p.td && x.r.n >= 6; }).sort(function (a, b) { return b.r.p - a.r.p; }), 3), 3);
-      add("Yardage 4-Leg", "Solid hit rates, plus-ish prices", pickN(c.filter(function (x) { return !x.p.td && x.r.p >= 0.5 && x.r.n >= 6 && x.r.a >= -200 && x.r.a <= 130; }).sort(function (a, b) { return b.r.ev - a.r.ev; }), 4), 4);
+      add("Best Value 3", "Our estimate beats the price most", pickN(c.filter(function (x) { return solid(x.p, x.r) && x.r.p >= 0.5 && x.r.n >= 6 && x.r.a <= 150; }).sort(function (a, b) { return b.r.ev - a.r.ev; }), 3), 3);
+      add("TD Trio", "Likeliest anytime TD scorers", pickN(c.filter(function (x) { return solid(x.p, x.r) && x.p.td && x.r.n >= 6; }).sort(function (a, b) { return b.r.p - a.r.p; }), 3), 3);
+      add("Yardage 4-Leg", "Solid hit rates, plus-ish prices", pickN(c.filter(function (x) { return solid(x.p, x.r) && !x.p.td && x.r.p >= 0.5 && x.r.n >= 6 && x.r.a >= -200 && x.r.a <= 130; }).sort(function (a, b) { return b.r.ev - a.r.ev; }), 4), 4);
       return out;
     }
 
@@ -369,10 +374,10 @@
       function sideOf(g, abbr) { var m = data && data.games[g.id]; return m && m.home === abbr ? "h" : "a"; }
       return {
         floors: props.filter(function (x) { return x.ok && !x.td && x.a <= -120 && x.a >= -350; }).sort(by(function (x) { return x.p; })),
-        value: props.filter(function (x) { return x.p >= 0.45 && x.a <= 150; }).sort(by(function (x) { return x.e; })),
-        plus: props.filter(function (x) { return x.p >= 0.4 && x.a >= 100 && x.a <= 180; }).sort(by(function (x) { return x.e; })),
-        tds: props.filter(function (x) { return x.td; }).sort(by(function (x) { return x.p; })),
-        mid: props.filter(function (x) { return !x.td && x.p >= 0.55 && x.p <= 0.8 && x.a >= -250; }).sort(by(function (x) { return x.e; })),
+        value: props.filter(function (x) { return x.ok && x.p >= 0.45 && x.a <= 150; }).sort(by(function (x) { return x.e; })),
+        plus: props.filter(function (x) { return x.ok && x.p >= 0.4 && x.a >= 100 && x.a <= 180; }).sort(by(function (x) { return x.e; })),
+        tds: props.filter(function (x) { return x.ok && x.td; }).sort(by(function (x) { return x.p; })),
+        mid: props.filter(function (x) { return x.ok && !x.td && x.p >= 0.55 && x.p <= 0.8 && x.a >= -250; }).sort(by(function (x) { return x.e; })),
         favML: gs.map(function (g) { return gl(g, "ml-" + favSide(g)); }).concat(gsL.map(function (g) { return gl(g, "ml-" + liveSide(g)); })).sort(function (a, b) { return a.a - b.a; }),
         favSP: gs.map(function (g) { return gl(g, "sp-" + favSide(g)); }).sort(function (a, b) { return a.leg.a - b.leg.a; }),
         over: gs.map(function (g) { return gl(g, "ov"); }),
@@ -569,6 +574,6 @@
     return { f: f, pairs: out };
   }
 
-  var Engine = { make: make, liveA: liveA, LIVE_MIN: LIVE_MIN, LIVE_MAX_AGE: LIVE_MAX_AGE, edgeSigns: edgeSigns, edgeTotal: edgeTotal, EDGE_CAP: EDGE_CAP, HIST_K: HIST_K, cfbSlate: cfbSlate, NFL_STAT: NFL_STAT, MARKET_GROUPS: MARKET_GROUPS, marketGroup: marketGroup, legInfo: legInfo, pairKey: pairKey, corrAdj: corrAdj, joint: joint, pairRho: pairRho, propGroup: propGroup, betslipLink: betslipLink, legLink: legLink, category: category, bucket: bucket, dec: dec, amFromDec: amFromDec, slateName: slateName, dateName: dateName, chance: chance, unit: unit, BOOK_NAMES: BOOK_NAMES, OPTS: OPTS };
+  var Engine = { make: make, liveA: liveA, LIVE_MIN: LIVE_MIN, LIVE_MAX_AGE: LIVE_MAX_AGE, edgeSigns: edgeSigns, edgeTotal: edgeTotal, EDGE_CAP: EDGE_CAP, HIST_K: HIST_K, cfbSlate: cfbSlate, NFL_STAT: NFL_STAT, MARKET_GROUPS: MARKET_GROUPS, marketGroup: marketGroup, legInfo: legInfo, pairKey: pairKey, corrAdj: corrAdj, joint: joint, pairRho: pairRho, propGroup: propGroup, betslipLink: betslipLink, legLink: legLink, nameKey: nameKey, category: category, bucket: bucket, dec: dec, amFromDec: amFromDec, slateName: slateName, dateName: dateName, chance: chance, unit: unit, BOOK_NAMES: BOOK_NAMES, OPTS: OPTS };
   if (typeof module !== "undefined" && module.exports) module.exports = Engine; else root.Engine = Engine;
 })(this);

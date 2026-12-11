@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-12-11T07:25:08.214Z",
+ "builtAt": "2026-12-11T07:35:41.545Z",
  "seasons": {
   "2021": {
    "weeks": 22,
@@ -20,21 +20,21 @@
    "games": 285,
    "propGames": 285,
    "legs": 42738,
-   "slips": 1457
+   "slips": 1455
   },
   "2024": {
    "weeks": 22,
    "games": 285,
    "propGames": 285,
    "legs": 107074,
-   "slips": 1573
+   "slips": 1569
   },
   "2025": {
    "weeks": 22,
    "games": 285,
    "propGames": 285,
    "legs": 200643,
-   "slips": 1629
+   "slips": 1628
   }
  },
  "legs": {
@@ -1292,12 +1292,12 @@
    "expRaw": 9.71
   },
   "Lions Long Shot": {
-   "n": 68,
+   "n": 66,
    "w": 8,
-   "profit": 396.21,
-   "exp": 4.18,
-   "legs": 272,
-   "expRaw": 3.89
+   "profit": 416.21,
+   "exp": 4.07,
+   "legs": 264,
+   "expRaw": 3.8
   },
   "The Safe 3": {
    "n": 93,
@@ -1356,36 +1356,36 @@
    "expRaw": 28.24
   },
   "Value 3": {
-   "n": 125,
-   "w": 26,
-   "profit": 667.67,
-   "exp": 16.63,
-   "legs": 375,
-   "expRaw": 16.63
+   "n": 124,
+   "w": 27,
+   "profit": 744.67,
+   "exp": 16.57,
+   "legs": 372,
+   "expRaw": 16.57
   },
   "TDs + Spreads": {
    "n": 138,
-   "w": 19,
-   "profit": 222.35,
-   "exp": 13.6,
+   "w": 14,
+   "profit": -281.59,
+   "exp": 13.14,
    "legs": 552,
-   "expRaw": 13.6
+   "expRaw": 13.14
   },
   "Longshot 5": {
-   "n": 115,
-   "w": 1,
-   "profit": -765.44,
-   "exp": 3.15,
-   "legs": 575,
-   "expRaw": 3.15
+   "n": 114,
+   "w": 2,
+   "profit": -356.33,
+   "exp": 3.12,
+   "legs": 570,
+   "expRaw": 3.12
   },
   "Favorite Control": {
    "n": 255,
-   "w": 73,
-   "profit": -62.92,
-   "exp": 66.13,
+   "w": 69,
+   "profit": -193.16,
+   "exp": 64.33,
    "legs": 765,
-   "expRaw": 62.97
+   "expRaw": 61.31
   },
   "High Floor": {
    "n": 236,
@@ -1398,10 +1398,10 @@
   "Value": {
    "n": 254,
    "w": 46,
-   "profit": -76.43,
-   "exp": 43.57,
+   "profit": -54.92,
+   "exp": 43.12,
    "legs": 762,
-   "expRaw": 41.51
+   "expRaw": 40.93
   },
   "High-Floor 3": {
    "n": 59,
@@ -1413,51 +1413,51 @@
   },
   "TD Trio": {
    "n": 66,
-   "w": 15,
-   "profit": 21.47,
-   "exp": 13.72,
+   "w": 14,
+   "profit": -33.81,
+   "exp": 13.19,
    "legs": 198,
-   "expRaw": 13.68
+   "expRaw": 13.15
   },
   "Yardage 4-Leg": {
    "n": 66,
    "w": 6,
-   "profit": 122.62,
+   "profit": 119.83,
    "exp": 5.16,
    "legs": 264,
    "expRaw": 5.08
   },
   "Lions Safe": {
    "n": 49,
-   "w": 12,
-   "profit": 44.81,
-   "exp": 10.47,
+   "w": 14,
+   "profit": 128,
+   "exp": 10.46,
    "legs": 196,
    "expRaw": 9.13
   },
   "Shootout": {
    "n": 232,
    "w": 44,
-   "profit": 585.29,
-   "exp": 34.74,
+   "profit": 620.13,
+   "exp": 34.98,
    "legs": 928,
-   "expRaw": 26.75
+   "expRaw": 26.7
   },
   "Best Value 3": {
-   "n": 35,
-   "w": 8,
-   "profit": 95.63,
-   "exp": 5.69,
-   "legs": 105,
-   "expRaw": 5.69
+   "n": 34,
+   "w": 6,
+   "profit": 0.9,
+   "exp": 5.65,
+   "legs": 102,
+   "expRaw": 5.65
   },
   "Lions Shootout": {
-   "n": 36,
-   "w": 8,
-   "profit": 199.86,
-   "exp": 4.99,
-   "legs": 144,
-   "expRaw": 4.13
+   "n": 34,
+   "w": 7,
+   "profit": 144.23,
+   "exp": 4.82,
+   "legs": 136,
+   "expRaw": 3.87
   }
  },
  "teamParlays": {},
