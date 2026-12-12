@@ -1,0 +1,69 @@
+# What GitHub Pages publishes to parlaylabs.net (Dec 12, 2026). The site is public; the working files are not part of it.
+# Everything listed here stays in the repo for the bots and for Claude, but is NOT copied to the website.
+# The page needs only: index.html, disclaimer.html, engine.js, icons, manifest.json, CNAME, schedule.json, states.json,
+# backtest/corr.json + results.json + teams.json, and per sport: calibration, cards, data, finals, live, odds, picks (.json).
+# If a new file must be on the site, make sure it is not listed below.
+exclude:
+  - HANDOFF.md
+  - README.md
+  - SITEMAP.md
+  - SESSION-NOTES-2026-10-31.md
+  - _config.yml
+  - .github
+  - tools
+  - cloudflare
+  - budget.js
+  - build-data.js
+  - fetch-odds.js
+  - gameday.js
+  - live-odds.js
+  - picks.js
+  - roles.js
+  - teamhist.js
+  - gradebook.json
+  - graded-legs.json
+  - history.json
+  - pricebook.json
+  - roles.json
+  - backtest/raw
+  - backtest/cfb-box.js
+  - backtest/cfb-fetch.js
+  - backtest/cfb-replay.js
+  - backtest/cfb-graded-legs.json
+  - backtest/cfb-results.json
+  - backtest/cost-report.js
+  - backtest/cost-test.js
+  - backtest/cost-test-plan.md
+  - backtest/cost-test-results.md
+  - backtest/fetch.js
+  - backtest/graded-legs.json
+  - backtest/replay.js
+  - backtest/study-ml.py
+  - backtest/study-rules.js
+  - backtest/study.js
+  - nba/build.js
+  - nba/fetch.js
+  - nba/gradebook.json
+  - nba/graded-legs.json
+  - nba/history.json
+  - nba/logs.json
+  - nba/pricebook.json
+  - cfb/build.js
+  - cfb/fetch.js
+  - cfb/props.js
+  - cfb/box.json
+  - cfb/gradebook.json
+  - cfb/graded-legs.json
+  - cfb/history.json
+  - cfb/lines.json
+  - cfb/logs.json
+  - cfb/places.json
+  - cfb/pricebook.json
+  - cbb/README.md
+  - cbb/gradebook.json
+  - cbb/graded-legs.json
+  - cbb/history.json
+  - cbb/lines.json
+  - cbb/logs.json
+  - cbb/places.json
+  - cbb/pricebook.json

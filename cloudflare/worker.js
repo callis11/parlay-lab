@@ -10,7 +10,8 @@
 // Check it: open the Worker's URL + /check in a browser.
 
 const REPO = "callis11/parlay-lab";
-const SCHEDULE_URL = `https://raw.githubusercontent.com/${REPO}/main/schedule.json`;
+// Dec 12: read the schedule from the public site, not from the repo, so this keeps working when the repo is private
+const SCHEDULE_URL = "https://parlaylabs.net/schedule.json";
 
 function easternNow(tz) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
