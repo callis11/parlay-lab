@@ -1,0 +1,70 @@
+name: Deploy Cloudflare Workers
+# Puts cloudflare/live (the live-prices Worker) on Cloudflare when its files change on main, or when started by hand.
+# Needs two repository secrets from the Cloudflare account that owns parlaylabs.net:
+#   CLOUDFLARE_API_TOKEN   (API token made with the "Edit Cloudflare Workers" template)
+#   CLOUDFLARE_ACCOUNT_ID  (the account id)
+# The Odds API key is copied into the Worker from the ODDS_API_KEY secret that is already here.
+# Until the two secrets exist this run does nothing and stays green (no failure email).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/live/**"
+      - ".github/workflows/cloudflare.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-deploy
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the Worker
+        run: node cloudflare/live/test.mjs
+      - id: ready
+        name: Are the Cloudflare secrets saved?
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Not deployed: add the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (Settings > Secrets and variables > Actions), then run this workflow again."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.ready.outputs.go == 'true'
+        name: Find or create the storage (KV namespace "parlaylabs-live")
+        working-directory: cloudflare/live
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          ID=$(curl -fsS -H "$AUTH" "$API?per_page=100" | jq -r '.result[] | select(.title=="parlaylabs-live") | .id' | head -n 1)
+          if [ -z "$ID" ]; then
+            ID=$(curl -fsS -X POST -H "$AUTH" -H "content-type: application/json" --data '{"title":"parlaylabs-live"}' "$API" | jq -r '.result.id')
+            echo "created storage"
+          fi
+          case "$ID" in ""|null) echo "::error::Could not find or create the KV namespace (does the token have Workers KV Storage: Edit?)"; exit 1;; esac
+          sed -i "s/^binding = \"LIVE\"$/binding = \"LIVE\"\nid = \"$ID\"/" wrangler.toml
+          grep -q "^id = \"$ID\"$" wrangler.toml
+      - if: steps.ready.outputs.go == 'true'
+        name: Deploy
+        working-directory: cloudflare/live
+        run: npx --yes wrangler@4 deploy
+      - if: steps.ready.outputs.go == 'true'
+        name: Copy the Odds API key into the Worker
+        working-directory: cloudflare/live
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: |
+          if [ -z "$ODDS_API_KEY" ]; then echo "::error::The ODDS_API_KEY secret is empty"; exit 1; fi
+          printf '%s' "$ODDS_API_KEY" | npx --yes wrangler@4 secret put ODDS_API_KEY

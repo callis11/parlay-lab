@@ -2,6 +2,8 @@
 # Everything listed here stays in the repo for the bots and for Claude, but is NOT copied to the website.
 # The page needs only: index.html, disclaimer.html, engine.js, icons, manifest.json, CNAME, schedule.json, states.json,
 # backtest/corr.json + results.json + teams.json, and per sport: calibration, cards, data, finals, live, odds, picks (.json).
+# Also published on purpose: kickoffs.json and cfb/kickoffs.json (game ids and kickoff times; the Cloudflare live-prices
+# Worker reads them from the site, Dec 15).
 # If a new file must be on the site, make sure it is not listed below.
 exclude:
   - HANDOFF.md

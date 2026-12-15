@@ -33,6 +33,8 @@ jobs:
         env:
           SPORT: cfb
           RECORD: ${{ steps.f.outputs.fetched == 'true' }}
+      # Kickoff list for the Cloudflare live-prices Worker (cfb/kickoffs.json, saved with the other cfb files below)
+      - run: node tools/kickoffs.js cfb
       - run: |
           # Checks every file parses (no conflict markers, no wiped picks.json) before and after the rebase; stops on a conflict
           bash tools/safe-commit.sh "Update college odds and results" 'cfb/*.json'

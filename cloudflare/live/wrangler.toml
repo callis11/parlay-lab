@@ -1,0 +1,19 @@
+# ParlayLabs live prices Worker. Deployed by .github/workflows/cloudflare.yml (never by hand).
+name = "parlaylabs-live"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Storage for the latest prices and the log of every pull. No id here on purpose: the deploy workflow finds
+# (or, the first time, creates) the KV namespace named "parlaylabs-live" and writes its id under this line.
+[[kv_namespaces]]
+binding = "LIVE"
+
+[vars]
+SITE = "https://parlaylabs.net"
+
+[observability]
+enabled = true

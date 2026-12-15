@@ -51,6 +51,8 @@ jobs:
       - run: node picks.js
         env:
           RECORD: ${{ steps.gd.outputs.play }}
+      # Kickoff list for the Cloudflare live-prices Worker (tiny; only changes when the games or the credit count change)
+      - run: node tools/kickoffs.js nfl
       - run: |
           # Checks every file parses (no conflict markers, no wiped picks.json) before and after the rebase; stops on a conflict
-          bash tools/safe-commit.sh "Update odds" odds.json data.json roles.json picks.json history.json calibration.json cards.json gradebook.json graded-legs.json finals.json pricebook.json
+          bash tools/safe-commit.sh "Update odds" odds.json data.json roles.json picks.json history.json calibration.json cards.json gradebook.json graded-legs.json finals.json pricebook.json kickoffs.json

@@ -38,6 +38,14 @@ The workflow refreshes odds 3 times a day. Edit the cron line in refresh.yml to 
 - Change times by editing schedule.json; the Worker reads it each time.
 - GitHub's schedule stays on as a backup. Automatic runs skip if odds were pulled in the last 45 minutes, so the two never double-spend credits.
 
+## Live prices on Cloudflare (cloudflare/live, built Dec 15; off until deployed)
+- cloudflare/live/worker.js is live-odds.js as a Cloudflare Worker (`parlaylabs-live`): every 5 minutes, inside the live windows in schedule.json, it pulls live moneylines and keeps them in Cloudflare storage. No GitHub job, commit or site publish per pull.
+- It reads kickoffs.json and cfb/kickoffs.json from the site (tools/kickoffs.js writes them on every refresh) to know which games are on.
+- Addresses: `/nfl/live.json`, `/cfb/live.json` (same shape as live.json), `/check` (status).
+- .github/workflows/cloudflare.yml deploys it when cloudflare/live changes. It needs the secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; without them it does nothing.
+- Switch off without touching Cloudflare: add `"liveWorker": "off"` to schedule.json.
+- Tests: `node cloudflare/live/test.mjs` (fast) and `node cloudflare/live/parity.mjs` (compares with live-odds.js on real files, about 5 minutes).
+
 ## College page (./?cfb)
 - cfb/fetch.js pulls spread, moneyline and total for every FBS game (about 3 credits a pull).
 - cfb/build.js matches games to ESPN's public scoreboard for school names, AP ranks, records and final scores.
